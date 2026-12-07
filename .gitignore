@@ -28,8 +28,13 @@ kaggle.json
 /data/*
 !/data/README.md
 !/data/*manifest.csv
+!/data/representative_ids.csv
+!/data/benchmark_ids.csv
 /checkpoints/*
 !/checkpoints/README.md
+!/checkpoints/*/
+/checkpoints/*/*
+!/checkpoints/*/README.md
 
 # Downloaded upstream source and generated bulk outputs
 /external/
