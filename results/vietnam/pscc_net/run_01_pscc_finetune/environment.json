@@ -1,0 +1,32 @@
+{
+  "timestamp_start": "2026-12-07T18:30:14.307048",
+  "model_id": "pscc_net",
+  "run_id": "run_01_pscc_finetune",
+  "seed": 42,
+  "gpu": "Tesla T4",
+  "cuda_version": "13.0",
+  "python_version": "3.13.16",
+  "os": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "numpy": "2.4.6",
+    "opencv": "5.1.0",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.0",
+    "yacs": "0.1.8",
+    "imageio": "2.38.2"
+  },
+  "project_commit": "61dcafd7fac27b71ac1cceb838fa8ad082f96bf4",
+  "upstream_repo": "https://github.com/proteus1991/PSCC-Net",
+  "upstream_commit": "53e5ff77d8dc5feddda060cd085f9b765761f816",
+  "dataset_name": "Vietnam Document Forgery V02",
+  "dataset_manifest_sha256": "9ee03b7ab70657ee20170a1d998bb314a82d48ef8292cd24aca9d6a021fe5f4f",
+  "pretrained_checkpoint_sha256": {
+    "HRNet.pth": "d3b21edc4930187a6801cc818bd7b999fb5d8078d8f2e2193572e91ea5160096",
+    "NLCDetection.pth": "11ea3461253cf059b299ad4b6b89008485f94a2d2b2da83ec28c2282a095b00b"
+  },
+  "best_checkpoint_sha256": "f5e7387d8f3365dc4b3648b6b0126f69e36d9adcdfaff143b9456ba30aae0eb8",
+  "last_checkpoint_sha256": "763496e5537f4a83875628ff7259f8c124f728ceac7a5de486438af813155126",
+  "timestamp_end": "2026-12-08T01:54:53.317920",
+  "status": "completed"
+}

@@ -1,0 +1,5 @@
+{
+  "crop_size": 256,
+  "timestamp": "2026-12-07T18:32:50.509436",
+  "pretraining": "PSCC-Net synthetic natural images (MS COCO based); no documents"
+}
