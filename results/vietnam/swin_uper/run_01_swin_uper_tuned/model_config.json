@@ -1,0 +1,22 @@
+{
+  "model_architecture_backbone": "Swin-UPer: swin_base_patch4_window7_224 (timm features_only, img_size=512) + UPerNet (PPM[1,2,3,6] + FPN dim=512 + Stage-3 Aux FCN)",
+  "upstream_commit_paper_pretrained": "Liu et al. ICCV 2021 & Xiao et al. ECCV 2018 (benchmarked in Qu et al. CVPR 2023) | project_commit=7008a61b3206473a43996ef52a4594d7521a3a99 | pretrained=ImageNet via timm==1.0.30",
+  "input_resolution_preprocessing": "512x512 RGB (EXIF transposed) ImageNet-normalized mean=(0.485,0.456,0.406) std=(0.229,0.224,0.225)",
+  "total_parameters": 121161146,
+  "trainable_parameters": 121161146,
+  "loss_optimizer_scheduler_lr": "bce_dice + 0.4*aux | AdamW(wd=0.01, Swin no-decay rules) | Warmup(2ep)+CosineAnnealing | backbone_lr=3e-05, decoder_lr=0.0003",
+  "batch_size_effective_epochs": "batch_size=4 (4/GPU x 1 GPU), grad_accum=4, effective_batch_size=16, epochs_completed=21/30",
+  "augmentation_sampling_seed": "H/V Flip + Rot90 + Mild Brightness/Contrast + JPEG_aug=True(QF 70-100, p=0.5) | WeightedRandomSampler=True | seed=42",
+  "gpu_python_pytorch_training_time": "Tesla T4 | Python 3.13.16 | PyTorch 2.11.0+cu130 | 13466.6s",
+  "selected_tuning_config": {
+    "trial_id": "T2_swinB_bce_dice_lr3e5",
+    "backbone_name": "swin_base_patch4_window7_224",
+    "fpn_dim": 512,
+    "backbone_lr": 3e-05,
+    "decoder_lr": 0.0003,
+    "weight_decay": 0.01,
+    "loss_name": "bce_dice",
+    "jpeg_aug": true,
+    "drop_path_rate": 0.3
+  }
+}

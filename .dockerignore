@@ -22,11 +22,19 @@ app/frontend/dist
 app/frontend/*.tsbuildinfo
 
 # Large weights, upstream clone, datasets, notebooks, and reports
-# (Checkpoints are mounted via volume or auto-downloaded at startup;
+# (Checkpoints are mounted via volume or auto-downloaded from Google Drive;
 #  upstream DocTamper is cloned at the pinned commit inside Dockerfile.)
+checkpoints/**/*.pt
+checkpoints/**/*.pth
+checkpoints/**/*.ckpt
+checkpoints/**/*.safetensors
 checkpoints/*.pt
 checkpoints/*.pth
 checkpoints/dtd
+checkpoints/swin_uper
+checkpoints/catnet
+checkpoints/mvss_net
+checkpoints/pscc_net
 external
 data
 notebooks

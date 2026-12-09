@@ -6,7 +6,9 @@ services:
       args:
         # Đổi sang https://download.pytorch.org/whl/cu126 nếu máy có NVIDIA GPU + nvidia-container-toolkit
         PYTORCH_INDEX_URL: https://download.pytorch.org/whl/cpu
-        # Đặt true nếu muốn đóng gói sẵn 4 file trọng số (~710 MB) vào bên trong Docker image
+        # Link thư mục Google Drive chứa checkpoint các mô hình (CAT-Net, MVSS-Net, PSCC-Net, Swin-UPer)
+        CHECKPOINTS_GDRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1W7VlK9L3gSCdBUc6j-KPJPDrw5293ahe?usp=drive_link"
+        # Đặt true nếu muốn đóng gói sẵn toàn bộ trọng số vào bên trong Docker image khi build
         PREFETCH_CHECKPOINTS: "false"
     image: doctamper-vn-web:latest
     container_name: doctamper-vn-web
@@ -16,8 +18,11 @@ services:
       DOCTAMPER_CHECKPOINTS_DIR: /app/checkpoints
       DOCTAMPER_UPSTREAM_DIR: /app/external/DocTamper
       DOCTAMPER_RESULTS_DIR: /app/results
-      # Tự động tải và kiểm tra SHA-256 các file trọng số còn thiếu khi container khởi động
+      # Tự động tải các checkpoint còn thiếu từ Google Drive folder + xác minh SHA-256 khi khởi động
       AUTO_DOWNLOAD_CHECKPOINTS: "true"
+      CHECKPOINTS_GDRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1W7VlK9L3gSCdBUc6j-KPJPDrw5293ahe?usp=drive_link"
+      DOWNLOAD_DTD_CHECKPOINTS: "true"
+      DOWNLOAD_INCLUDE_LAST: "false"
     volumes:
       # Chia sẻ thư mục checkpoints/ với máy host để dùng lại trọng số sẵn có / lưu bền vững sau khi tải
       - ./checkpoints:/app/checkpoints

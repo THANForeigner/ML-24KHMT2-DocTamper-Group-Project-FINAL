@@ -1,0 +1,17 @@
+{
+  "QF=90": {
+    "encoder": "cv2.imwrite OpenCV 4.14.0",
+    "n_files": 815,
+    "dir_sha256": "010586272a57963433ec3408194b0b87e3c26001dab07cd5ba92596ee6a86b65"
+  },
+  "QF=80": {
+    "encoder": "cv2.imwrite OpenCV 4.14.0",
+    "n_files": 815,
+    "dir_sha256": "c63f9c1e884454cf37bc593e3c2168714e9cb9e46de60dc3d5e1c41f24371f37"
+  },
+  "QF=75": {
+    "encoder": "cv2.imwrite OpenCV 4.14.0",
+    "n_files": 815,
+    "dir_sha256": "f62e84af2bcf9343599ed3ce4101227601153a577a09a09da4cb064cba7fbe5e"
+  }
+}

@@ -1,0 +1,7 @@
+Test case,Expected,Status,Notes
+Load checkpoint,"Dung architecture, khong thieu key bat thuong",PASS,"strict=True, params=121,161,146, backbone=swin_base_patch4_window7_224"
+JPEG 512x512,"Map 512x512, float32, finite, [0, 1]",PASS,"shape=(512, 512), dtype=float32, range=[0.1696, 0.6352]"
+PNG 512x512,"Map 512x512, float32, finite, [0, 1], warning=None",PASS,"shape=(512, 512), warning=None"
+Non-square / large image,Dung kich thuoc goc (640x800) qua sliding window,PASS,"shape=(640, 800)"
+Forward/backward,Loss va gradients huu han,PASS,"loss=4.0850 (bs=2, finite gradients)"
+Reload best.pth,Output lap lai trong tolerance <= 1e-5,PASS,"max_abs_diff=0.00e+00, sha256=7bf0390a1a4c..."

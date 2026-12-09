@@ -7,9 +7,11 @@ from typing import Any, Type
 
 from .base import ForgeryModelAdapter
 from .dtd.adapter import DTDAdapter
+from .swin_uper.adapter import SwinUPerAdapter
 
 _ADAPTER_REGISTRY: dict[str, Type[ForgeryModelAdapter]] = {
     "dtd": DTDAdapter,
+    "swin_uper": SwinUPerAdapter,
 }
 
 _LOADED_ADAPTER_CACHE: dict[tuple[str, str, str], ForgeryModelAdapter] = {}

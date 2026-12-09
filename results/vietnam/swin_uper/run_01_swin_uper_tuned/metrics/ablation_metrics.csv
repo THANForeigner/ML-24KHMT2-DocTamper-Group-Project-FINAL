@@ -1,0 +1,2 @@
+Variant,Changed factor,Seed,Epochs,Val F1,Test IoU,Test F1,Q75 F1
+Tuned (T2_swinB_bce_dice_lr3e5),"backbone=swin_base_patch4_window7_224, loss=bce_dice, lr=3e-05/0.0003, jpeg_aug=True",42,21,0.794803828305158,0.4324365214504299,0.603777570558675,0.558022694047707
