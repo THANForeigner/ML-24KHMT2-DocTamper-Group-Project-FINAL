@@ -1,0 +1,6 @@
+{
+  "common_pixel_threshold": 0.5,
+  "validation_selected_pixel_threshold": 0.9,
+  "selection_rule": "max val pixel micro-F1, hòa thì ưu tiên precision",
+  "best_checkpoint_sha256": "f5e7387d8f3365dc4b3648b6b0126f69e36d9adcdfaff143b9456ba30aae0eb8"
+}

@@ -79,7 +79,8 @@ def _save_5col_grid(
         for c_idx, (img, cmap) in enumerate(zip(panels, cmaps)):
             ax = axes[r_idx, c_idx]
             ax.imshow(img, cmap=cmap, vmin=0 if cmap else None, vmax=255 if cmap else None)
-            ax.axis("off")
+            ax.set_xticks([])  # not axis("off"): that hides the row label and the panel frame
+            ax.set_yticks([])
             if r_idx == 0:
                 ax.set_title(col_titles[c_idx], fontsize=12, fontweight="bold")
         axes[r_idx, 0].set_ylabel(
@@ -222,6 +223,7 @@ def run_evaluation_suite(
     pixel_threshold: float = DEFAULT_PIXEL_THRESHOLD,
     representative_csv: Optional[Path] = None,
     robustness_dir: Optional[Path] = None,
+    save_robustness_samples: bool = False,
 ) -> Dict[str, Path]:
     """Execute Steps 6, 7 (optional), and 8 and write protocol-compliant CSVs/PNGs."""
     manifest_csv = Path(manifest_csv)
@@ -298,11 +300,14 @@ def run_evaluation_suite(
             }
         ]
         delta_rows = []
+        robustness_samples = []
+        if save_robustness_samples:
+            robustness_samples.append(df_per_sample.assign(JPEG_Quality="Original"))
 
         for qf in sorted(df_rob_man["qf"].unique(), reverse=True):
             sub_man = df_rob_man[df_rob_man["qf"] == qf].set_index("sample_key")
             qf_paths = [robustness_dir / sub_man.loc[k, "path"] for k in df_test["sample_key"]]
-            df_q_sum, _, _ = _evaluate_manifest_rows(
+            df_q_sum, df_q_samples, _ = _evaluate_manifest_rows(
                 adapter=adapter,
                 df_test=df_test,
                 image_paths=qf_paths,
@@ -312,6 +317,8 @@ def run_evaluation_suite(
             q_all = df_q_sum[df_q_sum["Category"] == "All"].iloc[0]
             f1_q = float(q_all["F1-score"])
             label = f"QF={int(qf)}"
+            if save_robustness_samples:
+                robustness_samples.append(df_q_samples.assign(JPEG_Quality=label))
             rob_rows.append(
                 {
                     "JPEG_Quality": label,
@@ -337,6 +344,10 @@ def run_evaluation_suite(
         p_rob_fig = figures_dir / "robustness_curve.png"
         df_rob.to_csv(p_rob, index=False)
         df_delta.to_csv(p_delta, index=False)
+        if save_robustness_samples:
+            per_condition = metrics_dir / "robustness_per_sample.csv"
+            pd.concat(robustness_samples, ignore_index=True).to_csv(per_condition, index=False)
+            outputs["robustness_per_sample"] = per_condition
         _plot_robustness_curve(df_rob, p_rob_fig)
         outputs["robustness_jpeg"] = p_rob
         outputs["robustness_delta"] = p_delta

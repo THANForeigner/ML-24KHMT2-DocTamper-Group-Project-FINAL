@@ -1,0 +1,5 @@
+Split,Generation,CopyMove,Splicing,Total
+Train,1227,1167,579,2973
+Val,282,269,268,819
+Test,275,270,270,815
+All,1784,1706,1117,4607

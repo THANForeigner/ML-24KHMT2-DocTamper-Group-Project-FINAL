@@ -1,0 +1,38 @@
+{
+  "status": "completed",
+  "cat_best": "CAT-02",
+  "runs": [
+    {
+      "experiment": "CAT-01",
+      "run_id": "cat-01-f82aaafdd114",
+      "clean_fpr": "blocked_by_current_protocol",
+      "status": "evaluated"
+    },
+    {
+      "experiment": "CAT-02",
+      "run_id": "cat-02-c0fd4011c0e8",
+      "clean_fpr": "blocked_by_current_protocol",
+      "status": "evaluated"
+    },
+    {
+      "experiment": "CAT-03",
+      "run_id": "cat-03-fd811dd311c9",
+      "clean_fpr": "blocked_by_current_protocol",
+      "status": "evaluated"
+    },
+    {
+      "experiment": "CAT-02-matched",
+      "run_id": "cat-02-matched-f136cf3f3529",
+      "clean_fpr": "blocked_by_current_protocol",
+      "status": "evaluated"
+    },
+    {
+      "experiment": "CAT-03-matched",
+      "run_id": "cat-03-matched-2d410197bd52",
+      "clean_fpr": "blocked_by_current_protocol",
+      "status": "evaluated"
+    }
+  ],
+  "lock_sha256": "574ec63d959f0760d1033cd965ab5a824e8acbb325aa9e6c9b2f1b2eb66ad325",
+  "protocol_extensions": "blocked_by_current_protocol"
+}

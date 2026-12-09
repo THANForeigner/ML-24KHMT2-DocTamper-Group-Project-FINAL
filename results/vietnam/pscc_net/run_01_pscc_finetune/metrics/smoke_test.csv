@@ -1,0 +1,5 @@
+Test case,Expected,Status,Notes
+Load checkpoint,"Đúng architecture, không thiếu key bất thường",PASS,strict=True
+JPEG 512×512,"Map 512×512, float32, finite, [0, 1]",PASS,"range=[0.0007, 0.1841]"
+Forward/backward,Loss và gradients hữu hạn,PASS,"crop=256, batch=6, amp=True, peak VRAM=12653 MB"
+Reload best.pth,Output lặp lại trong tolerance 1e-5,PASS,max |diff|=0.00e+00

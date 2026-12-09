@@ -1,0 +1,8 @@
+Test case,Expected,Status,Notes
+Load outside notebook,Thành công,PASS,"subprocess output (512, 512)"
+JPG upload,Prob map + binary mask + pred_area_pct,PASS,"shape=(512, 512), pred_area_pct=1.22"
+PNG upload,Đúng contract,PASS,"shape=(512, 512), pred_area_pct=1.22"
+Large / non-square,Đúng kích thước gốc (tile 512 / stride 384),PASS,"shape=(700, 1100), pred_area_pct=3.65"
+EXIF orientation,Kích thước sau khi xoay theo EXIF,PASS,"shape=(1100, 700), pred_area_pct=4.69"
+Corrupt image,Lỗi có kiểm soát,PASS,ValueError: Invalid image bytes: OpenCV failed to decode image.
+Registry switch,Load đúng checkpoint & adapter,N/A,App chưa có model registry (app/ chưa được cài đặt)

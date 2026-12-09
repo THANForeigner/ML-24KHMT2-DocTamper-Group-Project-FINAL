@@ -1,0 +1,5 @@
+# Kaggle already provides the CUDA-matched torch and the scientific stack.
+jpegio==0.2.8
+gdown==5.2.0
+PyYAML==6.0.2
+yacs==0.1.8

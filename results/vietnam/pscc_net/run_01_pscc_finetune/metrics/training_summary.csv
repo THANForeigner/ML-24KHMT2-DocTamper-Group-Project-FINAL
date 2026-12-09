@@ -1,0 +1,2 @@
+Model,Best epoch,Epochs completed,Best val F1,Best val IoU,Train time (s),Peak VRAM (MB)
+pscc_net,21,28,0.3805500937170231,0.23498725847622923,25423.47355055809,12794.2939453125

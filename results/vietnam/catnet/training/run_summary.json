@@ -1,0 +1,44 @@
+{
+  "status": "completed",
+  "stage": "locked",
+  "trials": [
+    {
+      "experiment": "CAT-02",
+      "run_id": "cat-02-a84bfc7d9e9f",
+      "best": {
+        "epoch": 17,
+        "step": 6319,
+        "val_loss": 0.3471455128274412,
+        "val_iou": 0.4052507053306452,
+        "val_precision": 0.7319012167438121,
+        "val_recall": 0.4758950385387098,
+        "val_f1": 0.5767664144104346
+      },
+      "epoch_count": 23,
+      "finished": true,
+      "train_time_sec": 16421.573040569012,
+      "peak_vram_mb": 3864.90234375,
+      "matched_optimizer_updates": 2232
+    },
+    {
+      "experiment": "CAT-03",
+      "run_id": "cat-03-019626ee9083",
+      "best": {
+        "epoch": 17,
+        "step": 6320,
+        "val_loss": 0.34408868269787896,
+        "val_iou": 0.4010512713798101,
+        "val_precision": 0.673454792824064,
+        "val_recall": 0.4978676049606016,
+        "val_f1": 0.5725004924121573
+      },
+      "epoch_count": 23,
+      "finished": true,
+      "train_time_sec": 16446.968535472,
+      "peak_vram_mb": 3855.85498046875,
+      "matched_optimizer_updates": 2232
+    }
+  ],
+  "cat_best": "CAT-02",
+  "test": "NOT EXECUTED"
+}

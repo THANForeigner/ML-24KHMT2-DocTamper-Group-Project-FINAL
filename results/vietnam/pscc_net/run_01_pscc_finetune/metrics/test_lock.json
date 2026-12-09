@@ -1,0 +1,6 @@
+{
+  "best_checkpoint_sha256": "f5e7387d8f3365dc4b3648b6b0126f69e36d9adcdfaff143b9456ba30aae0eb8",
+  "crop_size": 256,
+  "pixel_threshold": 0.5,
+  "timestamp": "2026-12-08T01:47:37.927156"
+}
