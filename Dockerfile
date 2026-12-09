@@ -29,6 +29,8 @@ ARG PYTORCH_INDEX_URL="https://download.pytorch.org/whl/cpu"
 
 ENV UV_COMPILE_BYTECODE=0 \
     UV_LINK_MODE=copy \
+    UV_HTTP_TIMEOUT=300 \
+    UV_HTTP_RETRIES=5 \
     VIRTUAL_ENV=/opt/venv
 
 WORKDIR /build
