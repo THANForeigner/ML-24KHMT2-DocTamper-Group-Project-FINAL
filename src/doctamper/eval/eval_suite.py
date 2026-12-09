@@ -79,7 +79,8 @@ def _save_5col_grid(
         for c_idx, (img, cmap) in enumerate(zip(panels, cmaps)):
             ax = axes[r_idx, c_idx]
             ax.imshow(img, cmap=cmap, vmin=0 if cmap else None, vmax=255 if cmap else None)
-            ax.axis("off")
+            ax.set_xticks([])  # not axis("off"): that hides the row label and the panel frame
+            ax.set_yticks([])
             if r_idx == 0:
                 ax.set_title(col_titles[c_idx], fontsize=12, fontweight="bold")
         axes[r_idx, 0].set_ylabel(

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from doctamper.eval import eval_suite
 from doctamper.eval.dataset_audit import audit_dataset
 from doctamper.eval.eval_suite import run_evaluation_suite
 from doctamper.eval.metrics import (
@@ -179,3 +180,19 @@ def test_end_to_end_stage1_pipeline(tmp_path: Path):
     )
     assert not rep_bad.passed
     assert any("Micro-average mismatch" in e for e in rep_bad.errors)
+
+
+def test_qualitative_grid_shows_row_labels(tmp_path: Path, monkeypatch):
+    img = tmp_path / "a.png"
+    cv2.imwrite(str(img), np.full((16, 16, 3), 255, dtype=np.uint8))
+    record = {
+        "original_abs_path": img, "tampered_abs_path": img, "tamper_type": "Splicing",
+        "sample_key": "test/Splicing/x", "iou": 0.5,
+        "gt_binary": np.zeros((16, 16), np.uint8), "pred_binary": np.zeros((16, 16), np.uint8),
+    }
+    drawn = []
+    monkeypatch.setattr(eval_suite.plt, "savefig", lambda *a, **k: drawn.append(eval_suite.plt.gcf()))
+    eval_suite._save_5col_grid([record], "t", tmp_path / "grid.png")
+    first = drawn[0].axes[0]
+    # axis("off") would silently hide the y-label (and the frame around white document crops).
+    assert first.axison and "Splicing" in first.get_ylabel() and "IoU=0.500" in first.get_ylabel()
