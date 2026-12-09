@@ -1,0 +1,6 @@
+{
+  "lr": 1e-05,
+  "amp": true,
+  "overfit_attempt": "fp32-reduced-lr",
+  "trial": "adamw-gate-lr-amp"
+}

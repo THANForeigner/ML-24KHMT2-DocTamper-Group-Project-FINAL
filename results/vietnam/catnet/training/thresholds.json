@@ -1,0 +1,6 @@
+{
+  "pixel_common": 0.5,
+  "image_common": 0.001,
+  "pixel_validation": 0.2,
+  "image_validation_status": "blocked_by_current_protocol"
+}

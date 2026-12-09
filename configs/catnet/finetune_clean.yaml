@@ -1,0 +1,4 @@
+experiment: CAT-04
+jpeg_policy: cltd
+requires_protocol_extension: true
+clean_ratio_candidates: [0.0, 0.15, 0.25]

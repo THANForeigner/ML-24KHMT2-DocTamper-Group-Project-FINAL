@@ -1,0 +1,3 @@
+experiment: CAT-06
+jpeg_policy: cltd
+loss: ce_dice

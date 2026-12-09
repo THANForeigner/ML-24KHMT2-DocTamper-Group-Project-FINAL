@@ -1,0 +1,7 @@
+Test case,Expected,Status,Notes
+Load outside notebook,Standalone API,PASS,"{'parameter_coverage': 1.0, 'missing_keys': [], 'unexpected_keys': [], 'shape_mismatches': [], 'parameters': 114263810, 'trainable_parameters': 114263810}"
+JPG upload,"Probability, mask, overlay and area",PASS,pred_area_pct=0.002670
+PNG upload,Shape and QF=100 warning,PASS,PNG đã được mã hóa thành JPEG QF=100 (4:4:4) để chạy CAT-Net.
+Large / non-square,Shape and EXIF,PASS,"8×8-aligned tiles, EXIF rotated"
+Corrupt image,Controlled error,PASS,Controlled decode error
+Registry switch,Load selected model in website,NOT APPLICABLE,No deployed app registry in the project.
