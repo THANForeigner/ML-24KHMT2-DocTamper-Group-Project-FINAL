@@ -49,7 +49,7 @@ Open `http://127.0.0.1:8000`. Without verified `.pth`/`.pt` weights in `checkpoi
 
 ## Run the notebooks
 
-Both notebooks currently require Google Colab with a GPU and Google Drive.
+The two DTD notebooks currently require Google Colab with a GPU and Google Drive.
 Upload a notebook to Colab, select a GPU runtime, review its paths and setup
 cells, then execute cells in order. Dataset and weight preparation differs
 between the notebooks; see [data](data/README.md) and
@@ -82,6 +82,15 @@ The notebooks retain their existing code, outputs, and runtime paths.
 Moving them into this repository does not redirect their Drive outputs.
 Before another Vietnamese experiment, configure separate checkpoint and output
 directories for that run to avoid overwriting previous artifacts.
+
+### CAT-Net v2 on Kaggle
+
+See the [CAT-Net v2 experiment report](results/vietnam/catnet/MODEL_REPORT.md) for results and reproduction steps.
+
+- [Training notebook](notebooks/CATNET_VN_Kaggle_Training.ipynb) sets up the
+  pinned full model, audits Vietnam V02, fine-tunes and exports the evaluation lock.
+- [Test notebook](notebooks/CATNET_VN_Kaggle_Test.ipynb) reads the locked Training
+  output and evaluates the selected checkpoints independently on Kaggle T4.
 
 ## Reproducibility follow-up
 

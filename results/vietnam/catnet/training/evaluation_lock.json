@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "dataset": "thaihon39/vietnam-document-forgery-v02",
+  "dataset_assets": {
+    "manifest": {
+      "path": "data/vietnam_v02_manifest.csv",
+      "sha256": "7ba8d6d47fbff5edd48d0c80231be4c80d34af6be5b930a3ea663e993835271c"
+    },
+    "representative_ids": {
+      "path": "data/representative_ids.csv",
+      "sha256": "2227b25dd55b8b9520ab02f9c0baf40152b1c1f552a7ef9699879e552b3b61c3"
+    },
+    "benchmark_ids": {
+      "path": "data/benchmark_ids.csv",
+      "sha256": "d863fa341c361ea1f801f588536b395e8194e9a842e9e157f8b0d76ae9d2f93a"
+    }
+  },
+  "official_weights": {
+    "path": "CAT_full_v2.pth.tar",
+    "sha256": "f82aaafdd1142775231feedcea0bb7027f7370561d9e8d107465454001865989"
+  },
+  "checkpoints": {
+    "CAT-01": {
+      "path": "CAT_full_v2.pth.tar",
+      "sha256": "f82aaafdd1142775231feedcea0bb7027f7370561d9e8d107465454001865989"
+    },
+    "CAT-02": {
+      "path": "checkpoints/catnet/CAT-02/best.pth",
+      "sha256": "c0fd4011c0e8c9f86484a723ab33cc5bc5b691a13d45bed5e2ffcb365edd2d83"
+    },
+    "CAT-03": {
+      "path": "checkpoints/catnet/CAT-03/best.pth",
+      "sha256": "fd811dd311c95d55dc68ff02e2a4848e17cd2498c63e453697b0886c0dcb9dc2"
+    },
+    "CAT-02-matched": {
+      "path": "checkpoints/catnet/CAT-02/matched.pth",
+      "sha256": "f136cf3f3529cdae4599841dff327e3c33d88e3013f85b2d350195b318deb95d"
+    },
+    "CAT-03-matched": {
+      "path": "checkpoints/catnet/CAT-03/matched.pth",
+      "sha256": "2d410197bd52fbb431e41d71c742b24898f149a40ca0fe83efe4bae246cd4153"
+    }
+  },
+  "cat_best": "CAT-02",
+  "selection": {
+    "epoch": 17,
+    "step": 6319,
+    "val_loss": 0.3471455128274412,
+    "val_iou": 0.4052507053306452,
+    "val_precision": 0.7319012167438121,
+    "val_recall": 0.4758950385387098,
+    "val_f1": 0.5767664144104346
+  },
+  "matched_optimizer_updates": 2232,
+  "trials": [
+    {
+      "experiment": "CAT-02",
+      "run_id": "cat-02-a84bfc7d9e9f",
+      "best": {
+        "epoch": 17,
+        "step": 6319,
+        "val_loss": 0.3471455128274412,
+        "val_iou": 0.4052507053306452,
+        "val_precision": 0.7319012167438121,
+        "val_recall": 0.4758950385387098,
+        "val_f1": 0.5767664144104346
+      },
+      "epoch_count": 23,
+      "finished": true,
+      "train_time_sec": 16421.573040569012,
+      "peak_vram_mb": 3864.90234375,
+      "matched_optimizer_updates": 2232
+    },
+    {
+      "experiment": "CAT-03",
+      "run_id": "cat-03-019626ee9083",
+      "best": {
+        "epoch": 17,
+        "step": 6320,
+        "val_loss": 0.34408868269787896,
+        "val_iou": 0.4010512713798101,
+        "val_precision": 0.673454792824064,
+        "val_recall": 0.4978676049606016,
+        "val_f1": 0.5725004924121573
+      },
+      "epoch_count": 23,
+      "finished": true,
+      "train_time_sec": 16446.968535472,
+      "peak_vram_mb": 3855.85498046875,
+      "matched_optimizer_updates": 2232
+    }
+  ],
+  "rationale": "Highest unrounded validation micro-F1 at 0.5; then precision, earlier epoch and ID.",
+  "thresholds": {
+    "pixel_common": 0.5,
+    "image_common": 0.001,
+    "pixel_validation": 0.2,
+    "image_validation_status": "blocked_by_current_protocol"
+  },
+  "thresholds_file": {
+    "path": "thresholds.json",
+    "sha256": "c67a6c0f3ca300ea4aa87d546f8944b79129d8e7bd4bc0acffc99b7b7e052b5f"
+  },
+  "robustness": {
+    "path": "jpeg_robustness/jpeg_robustness_manifest.csv",
+    "sha256": "272dcae3b6f1311a44ff6eb1c7028afbd319741f006f5e27b12dce8e5c1b3062"
+  },
+  "encoder": {
+    "spec": "cv2.imwrite:IMWRITE_JPEG_QUALITY",
+    "opencv": "4.14.0",
+    "subsampling": "encoder default"
+  },
+  "provenance": {
+    "upstream_commit": "5eb85900b0e72423c95a8d41bc835b86c8671f8a",
+    "official_checkpoint_sha256": "f82aaafdd1142775231feedcea0bb7027f7370561d9e8d107465454001865989",
+    "manifest_sha256": "7ba8d6d47fbff5edd48d0c80231be4c80d34af6be5b930a3ea663e993835271c",
+    "protocol_sha256": "590623ccef376497f5fa9681ccb72853e72f4271cababd88c4ecf171dfb6c438",
+    "source_config_sha256": "185744b5dbaa5b5799e5acee7cc1baaf0d19be0a160a380ebd2c925f0d932d9b"
+  },
+  "source": [
+    {
+      "path": "src/doctamper/__init__.py",
+      "sha256": "a7e2b871e310792d9981f088592884289a5d2a66029e747b4eb98087e0733a41"
+    },
+    {
+      "path": "src/doctamper/eval/__init__.py",
+      "sha256": "b657dc858677b2ed0be250198b4f4b718e1a648cdfe7239e6894d634e254b30f"
+    },
+    {
+      "path": "src/doctamper/eval/dataset_audit.py",
+      "sha256": "9877671a3e6e45312b60185ee0fc81ad6154726a1a01d4c3cc260f0791f679d7"
+    },
+    {
+      "path": "src/doctamper/eval/eval_suite.py",
+      "sha256": "a1f3169708794097d0e1fbbb22c16df8d2939fa0593a4287a1e5abc51048e98a"
+    },
+    {
+      "path": "src/doctamper/eval/metrics.py",
+      "sha256": "ef63f6bb6e13f6e87d41e100a058708a85c7772f537a4f1cd03c5a50f87d4b96"
+    },
+    {
+      "path": "src/doctamper/eval/robustness.py",
+      "sha256": "fa5f535765886ac16ebc2dd7cc391ab04a85e3981112305421ba3bc4a6d6132c"
+    },
+    {
+      "path": "src/doctamper/eval/verify_run.py",
+      "sha256": "d649fc6345624297a98daa08c87ba8a9552582b6904105e16e2bfd0c979a20c4"
+    },
+    {
+      "path": "src/doctamper/models/__init__.py",
+      "sha256": "fdc2420fd60f7ccb7a9dfa3f3cfafefe836c9b14d9e5be544b113bb5e1af5c62"
+    },
+    {
+      "path": "src/doctamper/models/base.py",
+      "sha256": "cd55601765b0cc7dcd13d8e41ba9ba24b7b31717d923d35d05c758d29651a007"
+    },
+    {
+      "path": "src/doctamper/models/catnet/__init__.py",
+      "sha256": "142ed6e7e97c2251e329d2c2d471a6f644f8993362031718a5cc2eddee06c31b"
+    },
+    {
+      "path": "src/doctamper/models/catnet/adapter.py",
+      "sha256": "f85f61aeb184122bdb536fe8f50cd7cab05f40f7443d6ed4ad44ec2858aef95c"
+    },
+    {
+      "path": "src/doctamper/models/catnet/app_smoke.py",
+      "sha256": "f01153f354f08123ed016022aa4e4985046c107b7541330b35b57929b42e21b8"
+    },
+    {
+      "path": "src/doctamper/models/catnet/bootstrap.py",
+      "sha256": "7b2a4706b5aa7b4c77a23a874beca159e44ea69e0cb1fbf4addc6b72ac12f17e"
+    },
+    {
+      "path": "src/doctamper/models/catnet/checkpoint.py",
+      "sha256": "72c8470a6d5a176b5ba11b888ddf7fe8a0127072e74178d1f2712a148aa4c8f4"
+    },
+    {
+      "path": "src/doctamper/models/catnet/cltd.py",
+      "sha256": "690cfef3e1ad27832eecccb072f1983349064895ce679cd8315222081486c34a"
+    },
+    {
+      "path": "src/doctamper/models/catnet/dataset.py",
+      "sha256": "809a7e7743ee71d657348e7f8f59acfff3b70d3a71d0aefcf8201c70dccf5992"
+    },
+    {
+      "path": "src/doctamper/models/catnet/evaluation.py",
+      "sha256": "0a879b43b3ec09f4295c50df5ad17eac1b5bda5f28d2dc026eca2350a3f7ccd3"
+    },
+    {
+      "path": "src/doctamper/models/catnet/gates.py",
+      "sha256": "444843919f718054c9231757098405bc038d72e848080ff44200296a2c826642"
+    },
+    {
+      "path": "src/doctamper/models/catnet/kaggle_run.py",
+      "sha256": "0d00278a4840313baa4387946489feeb869ffd3e5ba28f51a6fd1d5cdc85f04e"
+    },
+    {
+      "path": "src/doctamper/models/catnet/losses.py",
+      "sha256": "1093874e27f63374397f33121ba769c562a38e21ca4169d808cbf8692abf2231"
+    },
+    {
+      "path": "src/doctamper/models/catnet/model.py",
+      "sha256": "61fc56c0f5895e7702499a45332e10704a9f7da20b292614d2cc4e7f9720f778"
+    },
+    {
+      "path": "src/doctamper/models/catnet/preprocessing.py",
+      "sha256": "661b85c65a15ef2ec63d547733142b8ea35ec5b08b5294a37bbf551fe5f85171"
+    },
+    {
+      "path": "src/doctamper/models/catnet/trainer.py",
+      "sha256": "3e6b3557cab1e0dd4ea07744b8a01247439d7f3f496cdd0b059b20ccf89d0d9d"
+    },
+    {
+      "path": "configs/catnet/base.yaml",
+      "sha256": "418f44fa95a273449d6d270428d6e9c154a4274cf1827141769a8b037a8dabc5"
+    },
+    {
+      "path": "configs/catnet/finetune.yaml",
+      "sha256": "257086ad387c853e283e07ca9f810781268377610ba75d7af5dbac466caf87bc"
+    },
+    {
+      "path": "configs/catnet/finetune_clean.yaml",
+      "sha256": "108c97101d755c7bb9ed9b574f958ed988ccf6246181db8c4b884e895cdd6e7c"
+    },
+    {
+      "path": "configs/catnet/finetune_cltd.yaml",
+      "sha256": "8bb4918a416935744d525efe0c1ef0829b76fce01cf1df5e95d203a2f0f180e8"
+    },
+    {
+      "path": "configs/catnet/finetune_loss.yaml",
+      "sha256": "6aac0ae856f9fe8c7606f5ec26b998206f8d47e233c5b78efc1e9feac0bb70d1"
+    },
+    {
+      "path": "configs/catnet/finetune_sampling.yaml",
+      "sha256": "c5206c7546111f312dc6f0f7f4facd32073a378a82f305bc6b812af05cbe87d1"
+    },
+    {
+      "path": "configs/catnet/zeroshot.yaml",
+      "sha256": "3400b19cdf1ee7b843e36698468b1cfc82f7579770e1e598992ec37d6f497b5a"
+    }
+  ],
+  "protocol": {
+    "path": "docs/experiment_protocol.md",
+    "sha256": "590623ccef376497f5fa9681ccb72853e72f4271cababd88c4ecf171dfb6c438"
+  }
+}

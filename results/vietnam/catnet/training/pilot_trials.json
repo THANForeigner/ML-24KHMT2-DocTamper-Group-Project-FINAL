@@ -1,0 +1,88 @@
+[
+  {
+    "name": "adamw-gate-lr-amp",
+    "learning_rate": 1e-05,
+    "amp": true,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.49072459722022355,
+        "val_loss": 0.4524340894487169,
+        "val_iou": 0.18047735173864252,
+        "val_precision": 0.29589746765105357,
+        "val_recall": 0.3163243200492415,
+        "val_f1": 0.3057701216763372,
+        "optimizer_updates": 371
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.39712759372745343,
+        "val_loss": 0.42532496425403926,
+        "val_iou": 0.22239511013393062,
+        "val_precision": 0.4475255054499683,
+        "val_recall": 0.30656112292670684,
+        "val_f1": 0.36386780066481794,
+        "optimizer_updates": 743
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.3517761986403204,
+        "val_loss": 0.386697791471295,
+        "val_iou": 0.293232035304911,
+        "val_precision": 0.5315971208885832,
+        "val_recall": 0.3953905708680709,
+        "val_f1": 0.45348711955743404,
+        "optimizer_updates": 1114
+      }
+    ],
+    "expected_updates": 1116,
+    "optimizer_updates": 1114,
+    "skipped_updates": 2,
+    "status": "completed",
+    "duration_sec": 2202.598208861,
+    "peak_vram_mb": 3864.90234375
+  },
+  {
+    "name": "adamw-half-gate-lr-amp",
+    "learning_rate": 5e-06,
+    "amp": true,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.5005032724797666,
+        "val_loss": 0.46985399646636766,
+        "val_iou": 0.1511771519019401,
+        "val_precision": 0.41962176056284867,
+        "val_recall": 0.19114400565314646,
+        "val_f1": 0.2626479367700615,
+        "optimizer_updates": 371
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.4154520118793894,
+        "val_loss": 0.46622344054581916,
+        "val_iou": 0.16171391934973614,
+        "val_precision": 0.23258261479338804,
+        "val_recall": 0.3467151402196956,
+        "val_f1": 0.2784057531827711,
+        "optimizer_updates": 743
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.3823769131253714,
+        "val_loss": 0.43761991275535833,
+        "val_iou": 0.20592738640849917,
+        "val_precision": 0.33850348166951244,
+        "val_recall": 0.34460165777488166,
+        "val_f1": 0.3415253500823021,
+        "optimizer_updates": 1115
+      }
+    ],
+    "expected_updates": 1116,
+    "optimizer_updates": 1115,
+    "skipped_updates": 1,
+    "status": "completed",
+    "duration_sec": 2146.3147554570005,
+    "peak_vram_mb": 3864.90234375
+  }
+]

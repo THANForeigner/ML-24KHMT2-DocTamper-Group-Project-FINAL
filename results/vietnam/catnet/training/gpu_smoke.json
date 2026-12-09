@@ -1,0 +1,12 @@
+{
+  "device": "Tesla T4",
+  "precision": "FP32",
+  "elapsed_sec": 10.522015424000074,
+  "peak_vram_mb": 2097.0615234375,
+  "loss": 0.6843588948249817,
+  "std_probability": 0.10810867697000504,
+  "gradients": {
+    "RGB": true,
+    "DCT": true
+  }
+}
