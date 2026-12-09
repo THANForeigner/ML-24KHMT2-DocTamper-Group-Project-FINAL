@@ -181,10 +181,16 @@ def inspect_document(
     )
 
     # 3. Delegate inference to the standardized ForgeryModelAdapter contract.
+    is_dct_model = ckpt_status.model_id in ("dtd", "catnet")
+    default_dct_source = (
+        ("native_jpeg" if source_format == "JPEG" else "non_jpeg_reencoded_qf100")
+        if is_dct_model
+        else "rgb_only"
+    )
     if hasattr(adapter, "predict_with_metadata"):
         prob_map, meta = adapter.predict_with_metadata(raw_bytes)
         rgb = meta["rgb"]
-        dct_source = str(meta.get("dct_policy", "native_jpeg"))
+        dct_source = str(meta.get("dct_policy", default_dct_source))
         warning = meta.get("warning")
         tile_count = int(meta.get("tiles_evaluated", 1))
         preprocess_ms = float(meta.get("preprocess_ms", 0.0))
@@ -194,7 +200,7 @@ def inspect_document(
         prob_map, warning = adapter.predict_with_warning(raw_bytes)
         model_ms = (time.perf_counter() - t_mod0) * 1000.0
         rgb = np.asarray(ImageOps.exif_transpose(img).convert("RGB"), dtype=np.uint8)
-        dct_source = "native_jpeg" if source_format == "JPEG" else "non_jpeg_reencoded_qf100"
+        dct_source = default_dct_source
         tile_count = 1
         preprocess_ms = 0.0
 

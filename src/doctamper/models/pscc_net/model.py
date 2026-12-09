@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
+import sys
 
 import numpy as np
 import torch
@@ -11,9 +11,15 @@ import torch.nn as nn
 
 UPSTREAM_URL = "https://github.com/proteus1991/PSCC-Net"
 UPSTREAM_COMMIT = "53e5ff77d8dc5feddda060cd085f9b765761f816"
-OFFICIAL_CHECKPOINTS = {  # paths relative to <repo>/checkpoint
-    "fenet": ("HRNet_checkpoint/HRNet.pth", "d3b21edc4930187a6801cc818bd7b999fb5d8078d8f2e2193572e91ea5160096"),
-    "segnet": ("NLCDetection_checkpoint/NLCDetection.pth", "11ea3461253cf059b299ad4b6b89008485f94a2d2b2da83ec28c2282a095b00b"),
+OFFICIAL_CHECKPOINTS = {
+    "fenet": (
+        "HRNet_checkpoint/HRNet.pth",
+        "d3b21edc4930187a6801cc818bd7b999fb5d8078d8f2e2193572e91ea5160096",
+    ),
+    "segnet": (
+        "NLCDetection_checkpoint/NLCDetection.pth",
+        "11ea3461253cf059b299ad4b6b89008485f94a2d2b2da83ec28c2282a095b00b",
+    ),
 }
 
 
@@ -32,17 +38,22 @@ class PSCCNet(nn.Module):
 def build_pscc_net(repo_dir: str | Path, crop_size: int = 512) -> PSCCNet:
     repo_dir = Path(repo_dir).resolve()
     if not (repo_dir / "models" / "NLCDetection.py").is_file():
-        raise FileNotFoundError(f"PSCC-Net source not found in {repo_dir}; clone {UPSTREAM_URL} there.")
+        raise FileNotFoundError(
+            f"PSCC-Net source not found in {repo_dir}; clone {UPSTREAM_URL} there."
+        )
     if str(repo_dir) not in sys.path:
         sys.path.insert(0, str(repo_dir))
     if "int" not in np.__dict__:
-        np.int = int  # upstream seg_hrnet.py uses np.int, removed in NumPy 1.24
+        np.int = int  # type: ignore[attr-defined]
 
-    from models.NLCDetection import NLCDetection
-    from models.seg_hrnet import get_seg_model
-    from models.seg_hrnet_config import get_hrnet_cfg
+    from models.NLCDetection import NLCDetection  # type: ignore
+    from models.seg_hrnet import get_seg_model  # type: ignore
+    from models.seg_hrnet_config import get_hrnet_cfg  # type: ignore
 
-    return PSCCNet(get_seg_model(get_hrnet_cfg()), NLCDetection({"crop_size": [crop_size, crop_size]}))
+    return PSCCNet(
+        get_seg_model(get_hrnet_cfg()),
+        NLCDetection({"crop_size": [crop_size, crop_size]}),
+    )
 
 
 def load_official_weights(model: PSCCNet, checkpoint_dir: str | Path) -> None:

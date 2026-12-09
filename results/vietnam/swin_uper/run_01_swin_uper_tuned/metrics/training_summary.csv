@@ -1,0 +1,2 @@
+Model,Best epoch,Epochs completed,Best val F1,Best val IoU,Train time (s),Peak VRAM (MB)
+swin_uper,14,21,0.794803828305158,0.6594808770321949,13466.558569603996,9090.05126953125

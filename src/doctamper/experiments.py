@@ -15,7 +15,15 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .config import OFFICIAL_DTD_MODEL_ID, OFFICIAL_DTD_RUN_DIR, OFFICIAL_DTD_RUN_ID
+from .config import (
+    DEFAULT_RESULTS_DIR,
+    OFFICIAL_DTD_MODEL_ID,
+    OFFICIAL_DTD_RUN_DIR,
+    OFFICIAL_DTD_RUN_ID,
+    OFFICIAL_SWIN_UPER_MODEL_ID,
+    OFFICIAL_SWIN_UPER_RUN_DIR,
+    OFFICIAL_SWIN_UPER_RUN_ID,
+)
 
 _CATEGORY_LABELS = {
     "All": "Toàn bộ (815 ảnh)",
@@ -92,6 +100,441 @@ _FIGURE_CATALOG: list[tuple[str, str, str, str]] = [
         "Histogram và boxplot phân bố IoU trên 815 ảnh kiểm thử.",
     ),
 ]
+
+_SWIN_UPER_FIGURE_CATALOG: list[tuple[str, str, str, str]] = [
+    (
+        "qualitative_representative_cases.png",
+        "Mẫu đại diện 3 nhóm giả mạo (Swin-UPer)",
+        "qualitative",
+        "So sánh ảnh gốc, ảnh giả mạo, ground-truth, probability map và mặt nạ nhị phân của Swin-UPer.",
+    ),
+    (
+        "qualitative_good_cases.png",
+        "Trường hợp định vị tốt (Swin-UPer)",
+        "qualitative",
+        "Các mẫu tài liệu tiếng Việt đạt IoU cao nhất của Swin-UPer trên tập test (mạnh nhất ở Generation).",
+    ),
+    (
+        "qualitative_failure_cases.png",
+        "Trường hợp lỗi / IoU thấp (Swin-UPer)",
+        "qualitative",
+        "Các mẫu khó đối với mô hình thuần RGB Swin-UPer (chủ yếu Copy-Move / Splicing vùng nhỏ).",
+    ),
+    (
+        "tuning_comparison.png",
+        "So sánh 4 cấu hình Tuning Swin-UPer",
+        "evaluation",
+        "Đối chiếu 4 trial hyperparameter tuning (backbone, loss, learning rate, JPEG augmentation) trên tập val.",
+    ),
+    (
+        "training_curves.png",
+        "Đường cong huấn luyện 21 epoch (Swin-UPer)",
+        "evaluation",
+        "Diễn biến Train Loss, Val Loss, Val F1 (đạt đỉnh 0.7948 tại Epoch 14) và Val IoU.",
+    ),
+    (
+        "finetune_comparison.png",
+        "Hiệu năng theo 3 nhóm giả mạo (Swin-UPer)",
+        "evaluation",
+        "Phân tách F1 và IoU của Swin-UPer trên Generation (F1=0.8601), Copy-Move và Splicing.",
+    ),
+    (
+        "robustness_curve.png",
+        "Độ bền vững tái nén JPEG (Swin-UPer)",
+        "evaluation",
+        "Biến thiên hiệu năng Original → QF=90 → QF=80 → QF=75 (giữ lại 92.42% F1 ở QF=75).",
+    ),
+    (
+        "iou_distribution.png",
+        "Phân bố IoU trên từng mẫu test (Swin-UPer)",
+        "evaluation",
+        "Histogram và boxplot phân bố IoU trên 815 ảnh kiểm thử của Swin-UPer.",
+    ),
+]
+
+
+def _parse_test_metrics_csv(path: Path) -> dict[str, dict[str, float]] | None:
+    """Parse exp2_finetuned_metrics.csv / exp1_zeroshot_metrics.csv into normalized keys."""
+    if not path.is_file():
+        return None
+    by_cat = {r["Category"].strip().lower(): r for r in _read_csv_rows(path)}
+    mapping = {
+        "all": "all",
+        "generation": "generation",
+        "copymove": "copymove",
+        "splicing": "splicing",
+    }
+    parsed: dict[str, dict[str, float]] = {}
+    for src_key, dst_key in mapping.items():
+        row = by_cat.get(src_key)
+        if not row:
+            return None
+        parsed[dst_key] = {
+            "iou": _f(row["IoU"]),
+            "precision": _f(row["Precision"]),
+            "recall": _f(row["Recall"]),
+            "f1": _f(row["F1-score"]),
+        }
+    return parsed
+
+
+def _parse_robustness_csvs(metrics_dir: Path) -> dict[str, float] | None:
+    """Parse robustness_jpeg.csv (+ optional robustness_delta.csv) into a compact summary."""
+    rob_path = metrics_dir / "robustness_jpeg.csv"
+    if not rob_path.is_file():
+        return None
+    by_q = {r["JPEG_Quality"].strip().upper(): r for r in _read_csv_rows(rob_path)}
+    orig = by_q.get("ORIGINAL")
+    q90 = by_q.get("QF=90") or by_q.get("Q90")
+    q80 = by_q.get("QF=80") or by_q.get("Q80")
+    q75 = by_q.get("QF=75") or by_q.get("Q75")
+    if not (orig and q90 and q80 and q75):
+        return None
+    orig_f1 = float(orig["F1-score"])
+    q90_f1 = float(q90["F1-score"])
+    q80_f1 = float(q80["F1-score"])
+    q75_f1 = float(q75["F1-score"])
+    q75_drop = orig_f1 - q75_f1
+    q75_retention = (q75_f1 / orig_f1) if orig_f1 > 0 else 0.0
+    return {
+        "original_f1": round(orig_f1, 4),
+        "q90_f1": round(q90_f1, 4),
+        "q80_f1": round(q80_f1, 4),
+        "q75_f1": round(q75_f1, 4),
+        "q75_drop": round(q75_drop, 4),
+        "q75_retention": round(q75_retention, 4),
+    }
+
+
+def _parse_benchmark_csv(path: Path) -> dict[str, Any] | None:
+    """Parse inference_benchmark.csv supporting both DTD and Swin-UPer column conventions."""
+    if not path.is_file():
+        return None
+    rows = _read_csv_rows(path)
+    if not rows:
+        return None
+    r = rows[0]
+    precision = r.get("Precision mode") or r.get("Precision") or "FP32"
+    weights_mb = r.get("Weights size (MB)") or r.get("Weights (MB)")
+    return {
+        "device": r.get("Device", "Tesla T4"),
+        "precision_mode": precision,
+        "params": int(float(r["Params"])),
+        "weights_size_mb": round(float(weights_mb), 2) if weights_mb is not None else None,
+        "e2e_mean_ms": round(float(r["E2E mean (ms)"]), 2),
+        "e2e_p95_ms": round(float(r["E2E P95 (ms)"]), 2),
+        "peak_vram_mb": round(float(r["Peak VRAM (MB)"]), 2),
+    }
+
+
+def _parse_training_summary_csv(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    rows = _read_csv_rows(path)
+    if not rows:
+        return None
+    r = rows[0]
+    return {
+        "best_epoch": int(float(r["Best epoch"])),
+        "epochs_completed": int(float(r["Epochs completed"])),
+        "val_f1": _f(r["Best val F1"]),
+        "val_iou": _f(r["Best val IoU"]),
+    }
+
+
+def _load_figures_from_catalog(
+    figures_dir: Path,
+    model_id: str,
+    run_id: str,
+    catalog: list[tuple[str, str, str, str]],
+) -> list[dict[str, str]]:
+    items: list[dict[str, str]] = []
+    for fname, title, category, caption in catalog:
+        if (figures_dir / fname).is_file():
+            items.append(
+                {
+                    "filename": fname,
+                    "title": title,
+                    "category": category,
+                    "caption": caption,
+                    "url": f"/api/results/{model_id}/{run_id}/figures/{fname}",
+                }
+            )
+    return items
+
+
+def _find_first_metrics_dir(base_dir: Path) -> Path | None:
+    """Locate a metrics/ directory containing exp2_finetuned_metrics.csv under a model folder."""
+    if not base_dir.is_dir():
+        return None
+    for csv_path in sorted(base_dir.rglob("exp2_finetuned_metrics.csv")):
+        return csv_path.parent
+    return None
+
+
+def load_multi_model_comparison(
+    dtd_run_dir: Path = OFFICIAL_DTD_RUN_DIR,
+    swin_run_dir: Path = OFFICIAL_SWIN_UPER_RUN_DIR,
+    results_dir: Path = DEFAULT_RESULTS_DIR,
+) -> dict[str, Any]:
+    """Build the unified 6-model comparison table for Vietnam Document Forgery V02.
+
+    Reads on-disk official run artifacts dynamically whenever available, falls back
+    to verified metrics from merged/peer branches (CAT-Net v2, PSCC-Net), and reports
+    MVSS-Net honestly as validation-only until its full test CSV bundle is committed.
+    """
+    dtd_metrics = dtd_run_dir / "metrics"
+    swin_metrics = swin_run_dir / "metrics"
+    vietnam_dir = results_dir / "vietnam"
+
+    # 1. DTD Fine-tuned (on-disk official run)
+    dtd_ft_test = _parse_test_metrics_csv(dtd_metrics / "exp2_finetuned_metrics.csv")
+    dtd_ft_rob = _parse_robustness_csvs(dtd_metrics)
+    dtd_ft_bench = _parse_benchmark_csv(dtd_metrics / "inference_benchmark.csv")
+    dtd_ft_val = _parse_training_summary_csv(dtd_metrics / "training_summary.csv")
+
+    # 2. DTD Pretrained Zero-shot (on-disk official run)
+    dtd_zs_test = _parse_test_metrics_csv(dtd_metrics / "exp1_zeroshot_metrics.csv")
+
+    # 3. Swin-UPer Fine-tuned (on-disk official run)
+    swin_test = _parse_test_metrics_csv(swin_metrics / "exp2_finetuned_metrics.csv")
+    swin_rob = _parse_robustness_csvs(swin_metrics)
+    swin_bench = _parse_benchmark_csv(swin_metrics / "inference_benchmark.csv")
+    swin_val = _parse_training_summary_csv(swin_metrics / "training_summary.csv")
+    swin_thresh_path = swin_run_dir / "thresholds.json"
+    swin_rec_thresh = (
+        float(_read_json(swin_thresh_path).get("validation_selected_pixel_threshold", 0.7))
+        if swin_thresh_path.is_file()
+        else 0.70
+    )
+
+    # 4. CAT-Net v2 Fine-tuned (dynamic if on disk, else verified CAT-02 from origin/main PR #1)
+    catnet_metrics = _find_first_metrics_dir(vietnam_dir / "catnet")
+    catnet_test = (
+        _parse_test_metrics_csv(catnet_metrics / "exp2_finetuned_metrics.csv")
+        if catnet_metrics
+        else None
+    ) or {
+        "all": {"iou": 0.3780, "precision": 0.6632, "recall": 0.4678, "f1": 0.5486},
+        "generation": {"iou": 0.5812, "precision": 0.7746, "recall": 0.6995, "f1": 0.7351},
+        "copymove": {"iou": 0.2045, "precision": 0.6329, "recall": 0.2320, "f1": 0.3396},
+        "splicing": {"iou": 0.2654, "precision": 0.4817, "recall": 0.3715, "f1": 0.4195},
+    }
+    catnet_rob = (_parse_robustness_csvs(catnet_metrics) if catnet_metrics else None) or {
+        "original_f1": 0.5486,
+        "q90_f1": 0.5491,
+        "q80_f1": 0.5212,
+        "q75_f1": 0.4990,
+        "q75_drop": 0.0496,
+        "q75_retention": 0.9096,
+    }
+    catnet_bench = (
+        _parse_benchmark_csv(catnet_metrics / "inference_benchmark.csv") if catnet_metrics else None
+    ) or {
+        "device": "Tesla T4",
+        "precision_mode": "FP32",
+        "params": 114263810,
+        "weights_size_mb": 437.41,
+        "e2e_mean_ms": 185.40,
+        "e2e_p95_ms": 189.96,
+        "peak_vram_mb": 635.06,
+    }
+    catnet_val = (
+        _parse_training_summary_csv(catnet_metrics / "training_summary.csv")
+        if catnet_metrics
+        else None
+    ) or {
+        "best_epoch": 17,
+        "epochs_completed": 23,
+        "val_f1": 0.5768,
+        "val_iou": 0.4053,
+    }
+
+    # 5. PSCC-Net Fine-tuned (dynamic if on disk, else verified run_01_pscc_finetune from origin/feat/pscc-net)
+    pscc_metrics = _find_first_metrics_dir(vietnam_dir / "pscc_net")
+    pscc_test = (
+        _parse_test_metrics_csv(pscc_metrics / "exp2_finetuned_metrics.csv")
+        if pscc_metrics
+        else None
+    ) or {
+        "all": {"iou": 0.2164, "precision": 0.2270, "recall": 0.8226, "f1": 0.3558},
+        "generation": {"iou": 0.5398, "precision": 0.5412, "recall": 0.9950, "f1": 0.7011},
+        "copymove": {"iou": 0.1586, "precision": 0.1735, "recall": 0.6479, "f1": 0.2737},
+        "splicing": {"iou": 0.1162, "precision": 0.1209, "recall": 0.7501, "f1": 0.2083},
+    }
+    pscc_rob = (_parse_robustness_csvs(pscc_metrics) if pscc_metrics else None) or {
+        "original_f1": 0.3558,
+        "q90_f1": 0.1485,
+        "q80_f1": 0.1465,
+        "q75_f1": 0.1330,
+        "q75_drop": 0.2227,
+        "q75_retention": 0.3739,
+    }
+    pscc_bench = (
+        _parse_benchmark_csv(pscc_metrics / "inference_benchmark.csv") if pscc_metrics else None
+    ) or {
+        "device": "Tesla T4",
+        "precision_mode": "FP32",
+        "params": 2748396,
+        "weights_size_mb": 10.69,
+        "e2e_mean_ms": 118.62,
+        "e2e_p95_ms": 122.69,
+        "peak_vram_mb": 861.94,
+    }
+    pscc_val = (
+        _parse_training_summary_csv(pscc_metrics / "training_summary.csv")
+        if pscc_metrics
+        else None
+    ) or {
+        "best_epoch": 21,
+        "epochs_completed": 28,
+        "val_f1": 0.3806,
+        "val_iou": 0.2350,
+    }
+
+    # 6. MVSS-Net Fine-tuned (dynamic if test CSVs arrive later; otherwise strictly honest val_only)
+    mvss_metrics = _find_first_metrics_dir(vietnam_dir / "mvss_net")
+    mvss_test = (
+        _parse_test_metrics_csv(mvss_metrics / "exp2_finetuned_metrics.csv")
+        if mvss_metrics
+        else None
+    )
+    mvss_rob = _parse_robustness_csvs(mvss_metrics) if mvss_metrics else None
+    mvss_bench = (
+        _parse_benchmark_csv(mvss_metrics / "inference_benchmark.csv") if mvss_metrics else None
+    ) or {
+        "device": None,
+        "precision_mode": None,
+        "params": 146880335,
+        "weights_size_mb": 560.97,
+        "e2e_mean_ms": None,
+        "e2e_p95_ms": None,
+        "peak_vram_mb": None,
+    }
+    mvss_val = (
+        _parse_training_summary_csv(mvss_metrics / "training_summary.csv")
+        if mvss_metrics
+        else None
+    ) or {
+        "best_epoch": 6,
+        "epochs_completed": None,
+        "val_f1": 0.6385,
+        "val_iou": 0.4690,
+    }
+
+    models: list[dict[str, Any]] = [
+        {
+            "checkpoint_id": "dtd_vn_finetuned",
+            "model_id": "dtd",
+            "name": "DTD Fine-tuned (VN)",
+            "short_name": "DTD Fine-tuned",
+            "run_id": OFFICIAL_DTD_RUN_ID,
+            "input_modality": "RGB + DCT",
+            "color": "#11665e",
+            "status": "completed",
+            "recommended_threshold": 0.30,
+            "val": dtd_ft_val,
+            "test": dtd_ft_test,
+            "robustness": dtd_ft_rob,
+            "benchmark": dtd_ft_bench,
+            "source_note": "results/vietnam/dtd/run_01_dtd_cltd_weighted/ (CLTD + WeightedRandomSampler)",
+        },
+        {
+            "checkpoint_id": "swin_uper_vn_finetuned",
+            "model_id": "swin_uper",
+            "name": "Swin-UPer Fine-tuned (VN)",
+            "short_name": "Swin-UPer FT",
+            "run_id": OFFICIAL_SWIN_UPER_RUN_ID,
+            "input_modality": "RGB",
+            "color": "#256d85",
+            "status": "completed",
+            "recommended_threshold": swin_rec_thresh,
+            "val": swin_val,
+            "test": swin_test,
+            "robustness": swin_rob,
+            "benchmark": swin_bench,
+            "source_note": "results/vietnam/swin_uper/run_01_swin_uper_tuned/ (Swin-Base + UPerNet, BCE+Lovasz)",
+        },
+        {
+            "checkpoint_id": "catnet_vn_finetuned",
+            "model_id": "catnet",
+            "name": "CAT-Net v2 Fine-tuned (VN)",
+            "short_name": "CAT-Net v2 FT",
+            "run_id": "cat-02-c0fd4011c0e8",
+            "input_modality": "RGB + DCT",
+            "color": "#b45b20",
+            "status": "completed",
+            "recommended_threshold": 0.20,
+            "val": catnet_val,
+            "test": catnet_test,
+            "robustness": catnet_rob,
+            "benchmark": catnet_bench,
+            "source_note": "PR #1 · results/vietnam/catnet/test/cat-02-c0fd4011c0e8/ (HRNet + DCT Stream)",
+        },
+        {
+            "checkpoint_id": "dtd_pretrained",
+            "model_id": "dtd",
+            "name": "DTD Pretrained (Zero-shot)",
+            "short_name": "DTD Pretrained",
+            "run_id": None,
+            "input_modality": "RGB + DCT",
+            "color": "#87a39b",
+            "status": "zeroshot",
+            "recommended_threshold": 0.50,
+            "val": None,
+            "test": dtd_zs_test,
+            "robustness": None,
+            "benchmark": dtd_ft_bench,
+            "source_note": "results/vietnam/dtd/run_01_dtd_cltd_weighted/metrics/exp1_zeroshot_metrics.csv",
+        },
+        {
+            "checkpoint_id": "pscc_net_vn_finetuned",
+            "model_id": "pscc_net",
+            "name": "PSCC-Net Fine-tuned (VN)",
+            "short_name": "PSCC-Net FT",
+            "run_id": "run_01_pscc_finetune",
+            "input_modality": "RGB",
+            "color": "#6f528e",
+            "status": "completed",
+            "recommended_threshold": 0.90,
+            "val": pscc_val,
+            "test": pscc_test,
+            "robustness": pscc_rob,
+            "benchmark": pscc_bench,
+            "source_note": "branch feat/pscc-net · results/vietnam/pscc_net/run_01_pscc_finetune/",
+        },
+        {
+            "checkpoint_id": "mvss_net_vn_finetuned",
+            "model_id": "mvss_net",
+            "name": "MVSS-Net Fine-tuned (VN)",
+            "short_name": "MVSS-Net FT",
+            "run_id": None,
+            "input_modality": "RGB + Edge/Noise",
+            "color": "#c08427",
+            "status": "completed" if mvss_test else "val_only",
+            "recommended_threshold": 0.50,
+            "val": mvss_val,
+            "test": mvss_test,
+            "robustness": mvss_rob,
+            "benchmark": mvss_bench,
+            "source_note": (
+                "results/vietnam/mvss_net/ (đầy đủ test CSV)"
+                if mvss_test
+                else "Chỉ có metadata từ checkpoint best.pth (Epoch 6, Val F1=0.6385); chưa bàn giao gói CSV đánh giá tập test."
+            ),
+        },
+    ]
+
+    return {
+        "dataset": "Vietnam Document Forgery V02",
+        "test_images": 815,
+        "threshold": 0.5,
+        "aggregation": (
+            "Tổng hợp pixel TP/FP/FN toàn cục (micro-average) trên cùng 815 ảnh test khóa cứng, "
+            "ngưỡng nhị phân chung prob > 0.5 theo MODEL_TEST_PROTOCOL."
+        ),
+        "models": models,
+    }
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -355,18 +798,14 @@ def load_experiments_data(run_dir: Path = OFFICIAL_DTD_RUN_DIR) -> dict[str, Any
     # 11. Available figures served by /api/results/{model_id}/{run_id}/figures/{filename}
     model_id = str(environment.get("model_id", OFFICIAL_DTD_MODEL_ID))
     run_id = str(environment.get("run_id", OFFICIAL_DTD_RUN_ID))
-    figures: list[dict[str, str]] = []
-    for fname, title, category, caption in _FIGURE_CATALOG:
-        if (figures_dir / fname).is_file():
-            figures.append(
-                {
-                    "filename": fname,
-                    "title": title,
-                    "category": category,
-                    "caption": caption,
-                    "url": f"/api/results/{model_id}/{run_id}/figures/{fname}",
-                }
-            )
+    figures = _load_figures_from_catalog(figures_dir, model_id, run_id, _FIGURE_CATALOG)
+    swin_uper_figures = _load_figures_from_catalog(
+        OFFICIAL_SWIN_UPER_RUN_DIR / "figures",
+        OFFICIAL_SWIN_UPER_MODEL_ID,
+        OFFICIAL_SWIN_UPER_RUN_ID,
+        _SWIN_UPER_FIGURE_CATALOG,
+    )
+    multi_model_comparison = load_multi_model_comparison(dtd_run_dir=run_dir)
 
     return {
         "run_metadata": {
@@ -448,6 +887,8 @@ def load_experiments_data(run_dir: Path = OFFICIAL_DTD_RUN_DIR) -> dict[str, Any
         },
         "ablation": ablation,
         "figures": figures,
+        "swin_uper_figures": swin_uper_figures,
+        "multi_model_comparison": multi_model_comparison,
         "reproduction_cvpr2023": REPRODUCTION_CVPR2023,
         "application_scope": {
             "intended_users": [

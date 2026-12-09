@@ -1,0 +1,7 @@
+{
+  "model_id": "swin_uper",
+  "run_id": "run_01_swin_uper_tuned",
+  "best_checkpoint_sha256": "7bf0390a1a4c216f7dd0dd8bc6e69728f76b637fc4fcbd310a3304964b5ec608",
+  "pixel_threshold": 0.5,
+  "timestamp": "2026-12-08T19:46:05.223841"
+}

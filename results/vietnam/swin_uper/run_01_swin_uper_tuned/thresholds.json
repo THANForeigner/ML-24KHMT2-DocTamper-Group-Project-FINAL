@@ -1,0 +1,8 @@
+{
+  "common_pixel_threshold": 0.5,
+  "validation_selected_pixel_threshold": 0.7,
+  "selection_rule": "max val pixel micro-F1 (tie-breaker: higher precision)",
+  "val_f1_at_common_0_5": 0.7948039135665338,
+  "val_f1_at_selected": 0.7967054618590177,
+  "best_checkpoint_sha256": "7bf0390a1a4c216f7dd0dd8bc6e69728f76b637fc4fcbd310a3304964b5ec608"
+}

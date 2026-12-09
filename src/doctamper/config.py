@@ -1,4 +1,4 @@
-"""Explicit configuration, input limits, and checkpoint metadata for DocTamper."""
+"""Explicit configuration, input limits, and 5-model checkpoint metadata."""
 
 from __future__ import annotations
 
@@ -13,6 +13,12 @@ DEFAULT_CHECKPOINTS_DIR = Path(
 DEFAULT_UPSTREAM_DIR = Path(
     os.environ.get("DOCTAMPER_UPSTREAM_DIR", REPO_ROOT / "external" / "DocTamper")
 )
+DEFAULT_CATNET_UPSTREAM_DIR = Path(
+    os.environ.get("CATNET_UPSTREAM", REPO_ROOT / "external" / "CAT-Net")
+)
+DEFAULT_PSCC_UPSTREAM_DIR = Path(
+    os.environ.get("PSCC_NET_DIR", REPO_ROOT / "external" / "PSCC-Net")
+)
 DEFAULT_RESULTS_DIR = Path(
     os.environ.get("DOCTAMPER_RESULTS_DIR", REPO_ROOT / "results")
 )
@@ -21,6 +27,13 @@ DEFAULT_RESULTS_DIR = Path(
 OFFICIAL_DTD_MODEL_ID = "dtd"
 OFFICIAL_DTD_RUN_ID = "run_01_dtd_cltd_weighted"
 OFFICIAL_DTD_RUN_DIR = DEFAULT_RESULTS_DIR / "vietnam" / OFFICIAL_DTD_MODEL_ID / OFFICIAL_DTD_RUN_ID
+
+# Official completed Swin-UPer run on Vietnam Document Forgery V02
+OFFICIAL_SWIN_UPER_MODEL_ID = "swin_uper"
+OFFICIAL_SWIN_UPER_RUN_ID = "run_01_swin_uper_tuned"
+OFFICIAL_SWIN_UPER_RUN_DIR = (
+    DEFAULT_RESULTS_DIR / "vietnam" / OFFICIAL_SWIN_UPER_MODEL_ID / OFFICIAL_SWIN_UPER_RUN_ID
+)
 
 # Explicit input contract (see app/README.md & docs/experiment_protocol.md)
 ALLOWED_MIME_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
@@ -39,6 +52,10 @@ DCT_CLIP_MAX = 20
 
 UPSTREAM_COMMIT = "2d53389932f72941575adbb595377955d366881c"
 UPSTREAM_REPO_URL = "https://github.com/qcf-568/DocTamper"
+CATNET_UPSTREAM_URL = "https://github.com/mjkwon2021/CAT-Net"
+CATNET_UPSTREAM_COMMIT = "5eb85900b0e72423c95a8d41bc835b86c8671f8a"
+PSCC_UPSTREAM_URL = "https://github.com/proteus1991/PSCC-Net"
+PSCC_UPSTREAM_COMMIT = "53e5ff77d8dc5feddda060cd085f9b765761f816"
 
 BACKBONE_FILES = {
     "vph_imagenet.pt": {
@@ -123,5 +140,102 @@ CHECKPOINTS: dict[str, CheckpointSpec] = {
         selection_note="Trọng số phát hành chính thức, xác minh SHA-256 trên 50.000 ảnh DocTamperV1.",
         val_summary="TestingSet QF=75 IoU 0.8287 · F1 0.7925",
         test_summary="Zero-shot VN: Test F1 0.3900 · Test IoU 0.2422 · Image FPR 12.52%",
+    ),
+    "swin_uper_vn_finetuned": CheckpointSpec(
+        id="swin_uper_vn_finetuned",
+        model_id="swin_uper",
+        run_id="run_01_swin_uper_tuned",
+        name="Swin-UPer Fine-tuned · Tiếng Việt (run_01)",
+        short_name="Swin-UPer (VN · Tuned)",
+        filename="best.pth",
+        candidate_relpaths=(
+            "swin_uper/run_01_swin_uper_tuned/best.pth",
+            "swin_uper/best.pth",
+            "Swin-Uper/best.pth",
+        ),
+        description=(
+            "Swin-Base (121.16M) + UPerNet (PPM + FPN + Aux FCN) tuning siêu tham số trên Val "
+            "(T2: BCE+Dice, differential LR 3e-5/3e-4, JPEG aug QF 70-100). Vượt trội ở nhóm Generation."
+        ),
+        training_domain="Vietnam Document Forgery V02 (Generation, CopyMove, Splicing)",
+        expected_sha256="7bf0390a1a4c216f7dd0dd8bc6e69728f76b637fc4fcbd310a3304964b5ec608",
+        recommended_threshold=0.70,
+        common_threshold=0.50,
+        selection_note=(
+            "Chọn theo Val pixel micro-F1 cao nhất (Epoch 14/21 · Val F1 = 0.7948, "
+            "Val IoU = 0.6595 · ngưỡng tối ưu Val = 0.70)."
+        ),
+        val_summary="Val F1 0.7948 · Val IoU 0.6595 (Epoch 14)",
+        test_summary="Test F1 0.6038 · Gen F1 0.8601 · Q75 retention 92.42% (815 ảnh VN)",
+    ),
+    "mvss_net_vn_finetuned": CheckpointSpec(
+        id="mvss_net_vn_finetuned",
+        model_id="mvss_net",
+        run_id="run_01_mvss_finetune",
+        name="MVSS-Net Fine-tuned · Tiếng Việt",
+        short_name="MVSS-Net (VN · Edge+Noise)",
+        filename="best.pth",
+        candidate_relpaths=(
+            "mvss_net/best.pth",
+            "mvss_net/run_01_mvss_finetune/best.pth",
+        ),
+        description=(
+            "MVSS-Net (ResNet-50 + nhánh biên Sobel ESB + nhánh nhiễu BayarConv2d + Dual Attention Head), "
+            "chạy hoàn toàn độc lập không cần tải thêm backbone ngoài."
+        ),
+        training_domain="Vietnam Document Forgery V02 (Generation, CopyMove, Splicing)",
+        expected_sha256="3b62699d132cd8bc3612cd174449ed870ca322546f4ba3897b31d38b7a73c26d",
+        recommended_threshold=0.50,
+        common_threshold=0.50,
+        selection_note="Checkpoint fine-tuned tốt nhất (Epoch 6 · Val F1 = 0.6385, Val IoU = 0.4690).",
+        val_summary="Val F1 0.6385 · Val IoU 0.4690 (Epoch 6)",
+        test_summary="Sẵn sàng suy luận độc lập trên ảnh JPG/PNG 512×512 (tiling 512/384)",
+    ),
+    "catnet_vn_finetuned": CheckpointSpec(
+        id="catnet_vn_finetuned",
+        model_id="catnet",
+        run_id="CAT-02",
+        name="CAT-Net v2 Fine-tuned · Tiếng Việt (CAT-02)",
+        short_name="CAT-Net v2 (VN · RGB+DCT)",
+        filename="best.pth",
+        candidate_relpaths=(
+            "catnet/CAT-02/best.pth",
+            "catnet/CAT-03/best.pth",
+            "catnet/best.pth",
+        ),
+        description=(
+            "CAT-Net v2 hai nhánh RGB + DCT/Q-table (HRNet fusion) fine-tune trên Vietnam Document "
+            "Forgery V02, căn lưới khối JPEG 8×8."
+        ),
+        training_domain="Vietnam Document Forgery V02 (Generation, CopyMove, Splicing)",
+        expected_sha256=None,
+        recommended_threshold=0.20,
+        common_threshold=0.50,
+        selection_note="Chọn theo Val pixel micro-F1 (CAT-02 · ngưỡng tối ưu Val = 0.20).",
+        val_summary="CAT-02 (RGB + DCT + Q-table HRNet)",
+        test_summary="Test F1 0.5486 · Test IoU 0.3780 · Gen F1 0.7351 (815 ảnh VN)",
+    ),
+    "pscc_net_vn_finetuned": CheckpointSpec(
+        id="pscc_net_vn_finetuned",
+        model_id="pscc_net",
+        run_id="run_01_pscc_finetune",
+        name="PSCC-Net Fine-tuned · Tiếng Việt (run_01)",
+        short_name="PSCC-Net (VN · HRNet+SCCM)",
+        filename="best.pth",
+        candidate_relpaths=(
+            "pscc_net/run_01_pscc_finetune/best.pth",
+            "pscc_net/best.pth",
+        ),
+        description=(
+            "PSCC-Net (HRNet-W18 + NLCDetection Spatio-Channel Correlation) fine-tune trên "
+            "Vietnam Document Forgery V02, Recall cao trên vùng Generation."
+        ),
+        training_domain="Vietnam Document Forgery V02 (Generation, CopyMove, Splicing)",
+        expected_sha256="f5e7387d8f3365dc4b3648b6b0126f69e36d9adcdfaff143b9456ba30aae0eb8",
+        recommended_threshold=0.90,
+        common_threshold=0.50,
+        selection_note="Chọn theo Val pixel micro-F1 (Epoch 21/28 · Val F1 = 0.3806 · ngưỡng Val = 0.90).",
+        val_summary="Val F1 0.3806 · Val IoU 0.2350 (Epoch 21)",
+        test_summary="Test F1 0.3558 · Test IoU 0.2164 · Recall 0.8226 (815 ảnh VN)",
     ),
 }

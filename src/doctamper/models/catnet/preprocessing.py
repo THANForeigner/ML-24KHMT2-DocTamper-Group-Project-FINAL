@@ -1,4 +1,6 @@
-"""Paired RGB and quantized JPEG features derived from one byte stream."""
+"""Paired RGB and quantized JPEG features derived from one byte stream for CAT-Net v2."""
+
+from __future__ import annotations
 
 from dataclasses import dataclass
 from io import BytesIO
@@ -7,7 +9,6 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 from PIL import Image
-import torch
 
 _SHM_DIR = Path("/dev/shm") if Path("/dev/shm").is_dir() else None
 
@@ -20,14 +21,14 @@ class JPEGFeatures:
     orientation: int = 1
 
 
-def reencode_jpeg(image_bytes: bytes, quality: int, subsampling: int = 0) -> bytes:
+def reencode_jpeg(image_bytes: bytes, quality: int = 100, subsampling: int = 0) -> bytes:
     with Image.open(BytesIO(image_bytes)) as image, BytesIO() as output:
         image.convert("RGB").save(output, "JPEG", quality=quality, subsampling=subsampling)
         return output.getvalue()
 
 
 def extract_features(image_bytes: bytes) -> JPEGFeatures:
-    import jpegio
+    import jpegio  # type: ignore
 
     with Image.open(BytesIO(image_bytes)) as image:
         if image.format != "JPEG" or image.mode not in {"L", "RGB"}:
@@ -47,7 +48,9 @@ def extract_features(image_bytes: bytes) -> JPEGFeatures:
     return JPEGFeatures(rgb, bins, qtable, orientation)
 
 
-def model_inputs(rgb: torch.Tensor, bins: torch.Tensor) -> torch.Tensor:
+def model_inputs(rgb, bins):
+    import torch  # type: ignore
+
     normalized = (rgb.float().permute(0, 3, 1, 2) - 127.5) / 127.5
     batch, height, width = bins.shape
     volume = normalized.new_zeros((batch, 21, height, width))
@@ -58,12 +61,12 @@ def model_inputs(rgb: torch.Tensor, bins: torch.Tensor) -> torch.Tensor:
 def aligned_tile(features: JPEGFeatures, y: int, x: int, size: int = 512):
     if x % 8 or y % 8 or size % 8:
         raise ValueError("The tile must be aligned to the JPEG block grid.")
-    rgb = features.rgb[y:y + size, x:x + size]
-    bins = features.bins[y:y + size, x:x + size]
+    rgb = features.rgb[y : y + size, x : x + size]
+    bins = features.bins[y : y + size, x : x + size]
     if rgb.shape[:2] == bins.shape == (size, size):
         return rgb, bins
     padded_rgb = np.full((size, size, 3), 127.5, dtype=np.float32)
     padded_bins = np.zeros((size, size), dtype=np.uint8)
-    padded_rgb[:rgb.shape[0], :rgb.shape[1]] = rgb
-    padded_bins[:bins.shape[0], :bins.shape[1]] = bins
+    padded_rgb[: rgb.shape[0], : rgb.shape[1]] = rgb
+    padded_bins[: bins.shape[0], : bins.shape[1]] = bins
     return padded_rgb, padded_bins

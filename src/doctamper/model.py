@@ -1,8 +1,8 @@
-"""Model availability diagnostics, SHA-256 checks, and adapter loading for DocTamper."""
+"""Multi-model availability diagnostics, SHA-256 checks, and adapter loading."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from functools import lru_cache
 import hashlib
 import importlib.util
@@ -11,10 +11,16 @@ from typing import Any
 
 from .config import (
     BACKBONE_FILES,
+    CATNET_UPSTREAM_COMMIT,
+    CATNET_UPSTREAM_URL,
     CHECKPOINTS,
     CheckpointSpec,
+    DEFAULT_CATNET_UPSTREAM_DIR,
     DEFAULT_CHECKPOINTS_DIR,
+    DEFAULT_PSCC_UPSTREAM_DIR,
     DEFAULT_UPSTREAM_DIR,
+    PSCC_UPSTREAM_COMMIT,
+    PSCC_UPSTREAM_URL,
     TILE_SIZE,
     TILE_STRIDE,
     UPSTREAM_COMMIT,
@@ -63,7 +69,7 @@ def _module_available(module_name: str) -> bool:
     return importlib.util.find_spec(module_name) is not None
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=64)
 def compute_sha256(path_str: str, mtime_ns: int, size: int) -> str:
     """Compute SHA-256 of a local weight file (cached by path, mtime, size)."""
     hasher = hashlib.sha256()
@@ -89,7 +95,6 @@ def resolve_checkpoint_path(
         candidate = checkpoints_dir / rel
         if candidate.is_file():
             return candidate, True
-    # Default canonical target shown in setup instructions when absent
     default_rel = spec.candidate_relpaths[0] if spec.candidate_relpaths else spec.filename
     return checkpoints_dir / default_rel, False
 
@@ -98,23 +103,34 @@ def resolve_backbone_path(
     filename: str,
     checkpoints_dir: Path = DEFAULT_CHECKPOINTS_DIR,
 ) -> tuple[Path, bool]:
-    """Locate a pretrained backbone file in checkpoints/ or checkpoints/dtd/."""
+    """Locate a pretrained DTD backbone file in checkpoints/ or checkpoints/dtd/."""
     for candidate in (checkpoints_dir / filename, checkpoints_dir / "dtd" / filename):
         if candidate.is_file():
             return candidate, True
     return checkpoints_dir / filename, False
 
 
+def _resolve_model_upstream(model_id: str, dtd_upstream_dir: Path) -> Path | None:
+    if model_id == "dtd":
+        return dtd_upstream_dir
+    if model_id == "catnet":
+        return DEFAULT_CATNET_UPSTREAM_DIR
+    if model_id == "pscc_net":
+        return DEFAULT_PSCC_UPSTREAM_DIR
+    return None
+
+
 def get_runtime_diagnostics(
     checkpoints_dir: Path = DEFAULT_CHECKPOINTS_DIR,
     upstream_dir: Path = DEFAULT_UPSTREAM_DIR,
 ) -> dict[str, Any]:
-    """Inspect installed ML dependencies, upstream DTD source, and backbone weights."""
+    """Inspect installed ML dependencies, upstream sources, and DTD backbone weights."""
     packages = {
         "torch": _module_available("torch"),
         "jpegio": _module_available("jpegio"),
         "timm": _module_available("timm"),
         "segmentation_models_pytorch": _module_available("segmentation_models_pytorch"),
+        "yacs": _module_available("yacs"),
     }
 
     device = "unavailable"
@@ -127,8 +143,9 @@ def get_runtime_diagnostics(
         cuda_available = bool(torch.cuda.is_available())
         device = "cuda" if cuda_available else "cpu"
 
-    upstream_dtd_file = upstream_dir / "models" / "dtd.py"
-    upstream_present = upstream_dtd_file.is_file()
+    upstream_present = (upstream_dir / "models" / "dtd.py").is_file()
+    catnet_upstream_present = (DEFAULT_CATNET_UPSTREAM_DIR / "lib" / "models" / "network_CAT.py").is_file()
+    pscc_upstream_present = (DEFAULT_PSCC_UPSTREAM_DIR / "models" / "NLCDetection.py").is_file()
 
     backbones: dict[str, dict[str, Any]] = {}
     for filename, meta in BACKBONE_FILES.items():
@@ -147,6 +164,8 @@ def get_runtime_diagnostics(
         "torch_version": torch_version,
         "upstream_dir": str(upstream_dir),
         "upstream_dtd_present": upstream_present,
+        "upstream_catnet_present": catnet_upstream_present,
+        "upstream_pscc_present": pscc_upstream_present,
         "upstream_repo_url": UPSTREAM_REPO_URL,
         "upstream_commit": UPSTREAM_COMMIT,
         "checkpoints_dir": str(checkpoints_dir),
@@ -154,38 +173,67 @@ def get_runtime_diagnostics(
     }
 
 
+def _required_packages_for_model(model_id: str) -> tuple[str, ...]:
+    if model_id == "dtd":
+        return ("torch", "jpegio", "timm", "segmentation_models_pytorch")
+    if model_id == "swin_uper":
+        return ("torch", "timm")
+    if model_id == "mvss_net":
+        return ("torch",)
+    if model_id == "catnet":
+        return ("torch", "jpegio", "yacs")
+    if model_id == "pscc_net":
+        return ("torch", "yacs")
+    return ("torch",)
+
+
 def inspect_checkpoint_status(
     spec: CheckpointSpec,
     checkpoints_dir: Path = DEFAULT_CHECKPOINTS_DIR,
     upstream_dir: Path = DEFAULT_UPSTREAM_DIR,
+    diag: dict[str, Any] | None = None,
 ) -> CheckpointStatus:
-    """Return full readiness and missing-requirement diagnostics for one checkpoint."""
-    diag = get_runtime_diagnostics(checkpoints_dir=checkpoints_dir, upstream_dir=upstream_dir)
+    """Return per-model readiness and missing-requirement diagnostics for one checkpoint."""
+    diag = diag or get_runtime_diagnostics(
+        checkpoints_dir=checkpoints_dir, upstream_dir=upstream_dir
+    )
     ckpt_path, ckpt_present = resolve_checkpoint_path(spec, checkpoints_dir=checkpoints_dir)
 
     missing: list[str] = []
-    for pkg_name, ok in diag["packages"].items():
-        if not ok:
+    for pkg_name in _required_packages_for_model(spec.model_id):
+        if not diag["packages"].get(pkg_name, False):
             missing.append(f"Thư viện Python: {pkg_name}")
 
-    if not diag["upstream_dtd_present"]:
-        missing.append(
-            f"Mã nguồn upstream DTD: {upstream_dir / 'models' / 'dtd.py'} "
-            f"(clone {UPSTREAM_REPO_URL} @ {UPSTREAM_COMMIT[:8]})"
-        )
-
-    for bname, binfo in diag["backbones"].items():
-        bpath = Path(binfo["path"])
-        if not binfo["present"]:
-            missing.append(f"Trọng số backbone: {bpath}")
-        else:
-            bsha = _safe_sha256(bpath)
-            expected_bsha = binfo.get("expected_sha256")
-            if expected_bsha and bsha != expected_bsha:
-                missing.append(
-                    f"Sai mã kiểm tra SHA-256 backbone: {bpath} "
-                    f"(nhận {(bsha or '')[:12]}…, kỳ vọng {str(expected_bsha)[:12]}…)"
-                )
+    if spec.model_id == "dtd":
+        if not diag["upstream_dtd_present"]:
+            missing.append(
+                f"Mã nguồn upstream DTD: {upstream_dir / 'models' / 'dtd.py'} "
+                f"(clone {UPSTREAM_REPO_URL} @ {UPSTREAM_COMMIT[:8]})"
+            )
+        for _bname, binfo in diag["backbones"].items():
+            bpath = Path(binfo["path"])
+            if not binfo["present"]:
+                missing.append(f"Trọng số backbone: {bpath}")
+            else:
+                bsha = _safe_sha256(bpath)
+                expected_bsha = binfo.get("expected_sha256")
+                if expected_bsha and bsha != expected_bsha:
+                    missing.append(
+                        f"Sai mã kiểm tra SHA-256 backbone: {bpath} "
+                        f"(nhận {(bsha or '')[:12]}…, kỳ vọng {str(expected_bsha)[:12]}…)"
+                    )
+    elif spec.model_id == "catnet":
+        if not diag.get("upstream_catnet_present", False):
+            missing.append(
+                f"Mã nguồn upstream CAT-Net: {DEFAULT_CATNET_UPSTREAM_DIR / 'lib' / 'models' / 'network_CAT.py'} "
+                f"(clone {CATNET_UPSTREAM_URL} @ {CATNET_UPSTREAM_COMMIT[:8]})"
+            )
+    elif spec.model_id == "pscc_net":
+        if not diag.get("upstream_pscc_present", False):
+            missing.append(
+                f"Mã nguồn upstream PSCC-Net: {DEFAULT_PSCC_UPSTREAM_DIR / 'models' / 'NLCDetection.py'} "
+                f"(clone {PSCC_UPSTREAM_URL} @ {PSCC_UPSTREAM_COMMIT[:8]})"
+            )
 
     actual_sha = _safe_sha256(ckpt_path) if ckpt_present else None
     sha_verified: bool | None = None
@@ -228,23 +276,31 @@ def list_checkpoint_statuses(
     checkpoints_dir: Path = DEFAULT_CHECKPOINTS_DIR,
     upstream_dir: Path = DEFAULT_UPSTREAM_DIR,
 ) -> list[CheckpointStatus]:
+    diag = get_runtime_diagnostics(checkpoints_dir=checkpoints_dir, upstream_dir=upstream_dir)
     return [
-        inspect_checkpoint_status(spec, checkpoints_dir=checkpoints_dir, upstream_dir=upstream_dir)
+        inspect_checkpoint_status(
+            spec,
+            checkpoints_dir=checkpoints_dir,
+            upstream_dir=upstream_dir,
+            diag=diag,
+        )
         for spec in CHECKPOINTS.values()
     ]
 
 
-def load_dtd_adapter(
+def load_model_adapter(
     checkpoint_id: str,
     checkpoints_dir: Path = DEFAULT_CHECKPOINTS_DIR,
     upstream_dir: Path = DEFAULT_UPSTREAM_DIR,
 ) -> tuple[ForgeryModelAdapter, CheckpointStatus, str]:
-    """Load and cache the standardized ForgeryModelAdapter (DTDAdapter) via Model Registry."""
+    """Load and cache any registered ForgeryModelAdapter via Model Registry."""
     if checkpoint_id not in CHECKPOINTS:
         raise ValueError(f"Checkpoint không hợp lệ: '{checkpoint_id}'.")
 
     spec = CHECKPOINTS[checkpoint_id]
-    status = inspect_checkpoint_status(spec, checkpoints_dir=checkpoints_dir, upstream_dir=upstream_dir)
+    status = inspect_checkpoint_status(
+        spec, checkpoints_dir=checkpoints_dir, upstream_dir=upstream_dir
+    )
     if not status.ready:
         raise ModelNotReadyError(
             f"Checkpoint '{spec.name}' chưa sẵn sàng để chạy inference thật.",
@@ -254,20 +310,42 @@ def load_dtd_adapter(
     import torch  # type: ignore
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    # Resolve folder containing backbone weights (supports checkpoints/ or checkpoints/dtd/)
-    vph_path, _ = resolve_backbone_path("vph_imagenet.pt", checkpoints_dir=checkpoints_dir)
-    backbone_dir = vph_path.parent
+    adapter_kwargs: dict[str, Any] = {}
+    if spec.model_id == "dtd":
+        vph_path, _ = resolve_backbone_path("vph_imagenet.pt", checkpoints_dir=checkpoints_dir)
+        adapter_kwargs = {
+            "repo_dir": upstream_dir,
+            "checkpoints_dir": vph_path.parent,
+            "tile_size": TILE_SIZE,
+            "stride": TILE_STRIDE,
+        }
+    elif spec.model_id in ("swin_uper", "mvss_net"):
+        adapter_kwargs = {
+            "tile_size": TILE_SIZE,
+            "stride": TILE_STRIDE,
+        }
+    elif spec.model_id == "catnet":
+        adapter_kwargs = {
+            "upstream": _resolve_model_upstream("catnet", upstream_dir),
+        }
+    elif spec.model_id == "pscc_net":
+        adapter_kwargs = {
+            "repo_dir": _resolve_model_upstream("pscc_net", upstream_dir),
+            "tile_size": TILE_SIZE,
+            "stride": TILE_STRIDE,
+        }
 
     adapter = get_or_load_adapter(
         model_id=spec.model_id,
         checkpoint_path=status.checkpoint_path,
         device=device,
-        repo_dir=upstream_dir,
-        checkpoints_dir=backbone_dir,
-        tile_size=TILE_SIZE,
-        stride=TILE_STRIDE,
+        **adapter_kwargs,
     )
     return adapter, status, device
+
+
+# Backward-compatible alias preserved for existing callers and tests
+load_dtd_adapter = load_model_adapter
 
 
 def load_dtd_model(
@@ -275,8 +353,8 @@ def load_dtd_model(
     checkpoints_dir: Path = DEFAULT_CHECKPOINTS_DIR,
     upstream_dir: Path = DEFAULT_UPSTREAM_DIR,
 ) -> tuple[Any, CheckpointStatus, str]:
-    """Backward-compatible helper returning the underlying PyTorch nn.Module via DTDAdapter."""
-    adapter, status, device = load_dtd_adapter(
+    """Backward-compatible helper returning the underlying PyTorch nn.Module via adapter."""
+    adapter, status, device = load_model_adapter(
         checkpoint_id=checkpoint_id,
         checkpoints_dir=checkpoints_dir,
         upstream_dir=upstream_dir,

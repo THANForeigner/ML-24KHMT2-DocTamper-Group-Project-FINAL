@@ -95,7 +95,7 @@ export interface InspectionResult {
   width: number;
   height: number;
   source_format: string;
-  dct_source: "native_jpeg" | "non_jpeg_reencoded_qf100" | "transcoded_jpeg_q95";
+  dct_source: "native_jpeg" | "non_jpeg_reencoded_qf100" | "transcoded_jpeg_q95" | "rgb_only";
   warning?: string | null;
   file_size_bytes: number;
   tiles_evaluated: number;
@@ -208,6 +208,64 @@ export interface ResultFigure {
   url: string;
 }
 
+export interface MultiModelValSummary {
+  best_epoch: number | null;
+  epochs_completed: number | null;
+  val_f1: number;
+  val_iou: number;
+}
+
+export interface MultiModelTestBreakdown {
+  all: MetricTriple;
+  generation: MetricTriple;
+  copymove: MetricTriple;
+  splicing: MetricTriple;
+}
+
+export interface MultiModelRobustness {
+  original_f1: number;
+  q90_f1: number;
+  q80_f1: number;
+  q75_f1: number;
+  q75_drop: number;
+  q75_retention: number;
+}
+
+export interface MultiModelBenchmark {
+  device: string | null;
+  precision_mode: string | null;
+  params: number | null;
+  weights_size_mb: number | null;
+  e2e_mean_ms: number | null;
+  e2e_p95_ms: number | null;
+  peak_vram_mb: number | null;
+}
+
+export interface MultiModelEntry {
+  checkpoint_id: string;
+  model_id: string;
+  name: string;
+  short_name: string;
+  run_id: string | null;
+  input_modality: string;
+  color: string;
+  status: "completed" | "zeroshot" | "val_only" | string;
+  recommended_threshold: number;
+  val: MultiModelValSummary | null;
+  test: MultiModelTestBreakdown | null;
+  robustness: MultiModelRobustness | null;
+  benchmark: MultiModelBenchmark | null;
+  source_note: string;
+}
+
+export interface MultiModelComparison {
+  dataset: string;
+  test_images: number;
+  threshold: number;
+  aggregation: string;
+  models: MultiModelEntry[];
+}
+
 export interface ExperimentsData {
   run_metadata?: RunMetadata;
   dataset_vn: {
@@ -309,6 +367,8 @@ export interface ExperimentsData {
     image_fpr_percent: number;
   }>;
   figures?: ResultFigure[];
+  swin_uper_figures?: ResultFigure[];
+  multi_model_comparison?: MultiModelComparison;
   reproduction_cvpr2023: {
     upstream_commit: string;
     gpu: string;

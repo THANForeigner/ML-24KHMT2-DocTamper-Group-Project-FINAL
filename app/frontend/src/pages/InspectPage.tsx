@@ -190,6 +190,8 @@ export function InspectPage({
 
   const isNonJpeg =
     file !== null && file.type !== "image/jpeg" && !/\.jpe?g$/i.test(file.name);
+  const usesDctStream =
+    !activeCkpt || activeCkpt.model_id === "dtd" || activeCkpt.model_id === "catnet";
 
   function resetFileInput() {
     if (fileInputRef.current) {
@@ -579,12 +581,12 @@ export function InspectPage({
                   </strong>
                 </div>
               </div>
-              {isNonJpeg && (
+              {isNonJpeg && usesDctStream && (
                 <div className="callout callout-warn" style={{ fontSize: "0.84rem" }}>
-                  <strong>Cảnh báo tiền xử lý DCT:</strong> Ảnh không phải JPEG gốc. Khi chạy{" "}
-                  <code className="code-inline">DTDAdapter</code>, hệ thống sẽ mã hóa tạm trong bộ
-                  nhớ sang JPEG QF=100 để trích hệ số DCT/Q-table cho nhánh FPH, nên dấu vết nén
-                  gốc của tệp nguồn không còn nguyên vẹn.
+                  <strong>Cảnh báo tiền xử lý DCT:</strong> Ảnh không phải JPEG gốc. Khi chạy mô
+                  hình dùng nhánh DCT (<code className="code-inline">{activeCkpt?.model_id ?? "dtd"}</code>),
+                  hệ thống sẽ mã hóa tạm trong bộ nhớ sang JPEG QF=100 để trích hệ số DCT/Q-table,
+                  nên dấu vết nén gốc của tệp nguồn không còn nguyên vẹn.
                 </div>
               )}
             </div>
@@ -668,7 +670,7 @@ export function InspectPage({
             {machine.submitting ? (
               <>
                 <span className="spinner" aria-hidden="true" />
-                <span>Đang chạy suy luận DTD...</span>
+                <span>Đang chạy suy luận {activeCkpt?.short_name ?? "mô hình"}...</span>
               </>
             ) : (
               <>
@@ -689,7 +691,7 @@ export function InspectPage({
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
             <div>
               <span className="card-index">02 / KẾT QUẢ PHÂN TÍCH</span>
-              <h3>Phản hồi từ mô hình DTD</h3>
+              <h3>Phản hồi từ mô hình {result ? result.checkpoint_name : activeCkpt?.short_name ?? ""}</h3>
             </div>
             {result && (
               <span className={`badge ${isStale ? "badge-missing" : "badge-ready"}`}>
@@ -749,13 +751,15 @@ export function InspectPage({
                   </span>
                 </div>
                 <div className="metric-card">
-                  <span className="metric-label">Nguồn DCT</span>
+                  <span className="metric-label">Luồng tín hiệu</span>
                   <span className="metric-value">
-                    {result.dct_source === "native_jpeg"
-                      ? "JPEG gốc"
-                      : result.dct_source === "non_jpeg_reencoded_qf100"
-                        ? "JPEG QF=100"
-                        : "Transcode Q95"}
+                    {result.dct_source === "rgb_only"
+                      ? "Thuần RGB"
+                      : result.dct_source === "native_jpeg"
+                        ? "JPEG gốc"
+                        : result.dct_source === "non_jpeg_reencoded_qf100"
+                          ? "JPEG QF=100"
+                          : "Transcode Q95"}
                   </span>
                   <span className="metric-sub">Thiết bị: {result.device.toUpperCase()}</span>
                 </div>

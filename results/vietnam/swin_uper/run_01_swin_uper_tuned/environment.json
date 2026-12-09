@@ -1,0 +1,27 @@
+{
+  "model_id": "swin_uper",
+  "run_id": "run_01_swin_uper_tuned",
+  "timestamp_start": "2026-12-08T12:28:08.147960",
+  "timestamp_end": "2026-12-08T20:00:29.054484",
+  "status": "completed",
+  "seed": 42,
+  "project_repo": "https://github.com/THANForeigner/ML-24KHMT2-DocTamper-Group-Project-FINAL.git",
+  "project_commit": "7008a61b3206473a43996ef52a4594d7521a3a99",
+  "pretrained_source": "timm:swin_base_patch4_window7_224 (ImageNet)",
+  "dataset_name": "Vietnam Document Forgery V02",
+  "dataset_kaggle_slug": "thaihon39/vietnam-document-forgery-v02",
+  "dataset_manifest_sha256": "840de16e2301f1f43b11a8862e839c591698b4b711ef2e8d6d85681d5cef31c0",
+  "best_checkpoint_sha256": "7bf0390a1a4c216f7dd0dd8bc6e69728f76b637fc4fcbd310a3304964b5ec608",
+  "last_checkpoint_sha256": "c9fb7361f6e3390a0e1f5dbb7b27df1e090f69cbe487df851de1e43d83af48f1",
+  "python_version": "3.13.16",
+  "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "gpu": "Tesla T4",
+  "cuda_version": "13.0",
+  "packages": {
+    "torch": "2.11.0+cu130",
+    "timm": "1.0.30",
+    "opencv": "4.14.0",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3"
+  }
+}

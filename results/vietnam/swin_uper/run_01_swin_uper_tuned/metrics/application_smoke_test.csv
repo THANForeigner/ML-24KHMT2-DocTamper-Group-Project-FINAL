@@ -1,0 +1,7 @@
+Test case,Expected,Status,Notes
+Load outside notebook,Thanh cong,PASS,"subprocess stdout=(512, 512) float32"
+JPG upload,Prob map + binary mask + overlay + pred_area_pct,PASS,"shape=(512, 512), pred_area_pct=0.99%, warning=None"
+PNG upload,Dung contract; RGB-only khong can re-encode,PASS,"shape=(512, 512), native RGB PNG (warning=None)"
+Large / non-square,Dung kich thuoc goc (kem EXIF),PASS,"EXIF orientation=6 applied, output shape=(900, 600)"
+Corrupt image,Loi co kiem soat,PASS,Raised ValueError: Invalid image bytes: failed to decode image (cannot identify image file <_io.BytesIO object at 0x7b0570190ae0>).
+Registry switch,Load dung checkpoint & adapter,PASS,"Registry loaded SwinUPerAdapter, shape=(512, 512)"
