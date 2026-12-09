@@ -54,6 +54,9 @@ KNOWN_FOLDER_SHA256: dict[str, str] = {
     "mvss_net/best.pth": (
         "3b62699d132cd8bc3612cd174449ed870ca322546f4ba3897b31d38b7a73c26d"
     ),
+    "pscc_net/run_01_pscc_finetune/best.pth": (
+        "f5e7387d8f3365dc4b3648b6b0126f69e36d9adcdfaff143b9456ba30aae0eb8"
+    ),
 }
 
 # Normalize top-level Drive directory names to canonical model_id folder names

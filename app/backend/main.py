@@ -31,7 +31,9 @@ from doctamper.config import (  # noqa: E402
     ALLOWED_MIME_TYPES,
     BACKBONE_FILES,
     CHECKPOINTS,
+    DEFAULT_CATNET_UPSTREAM_DIR,
     DEFAULT_CHECKPOINTS_DIR,
+    DEFAULT_PSCC_UPSTREAM_DIR,
     DEFAULT_RESULTS_DIR,
     DEFAULT_UPSTREAM_DIR,
     MAX_DIMENSION,
@@ -48,6 +50,7 @@ from doctamper.model import (  # noqa: E402
     ModelNotReadyError,
     compute_sha256,
     get_runtime_diagnostics,
+    inspect_checkpoint_status,
     resolve_backbone_path,
     resolve_checkpoint_path,
 )
@@ -100,6 +103,10 @@ def _sanitize_text_paths(text: str, checkpoints_dir: Path, upstream_dir: Path) -
         (str(checkpoints_dir), "checkpoints"),
         (str(upstream_dir.resolve()), "external/DocTamper"),
         (str(upstream_dir), "external/DocTamper"),
+        (str(DEFAULT_CATNET_UPSTREAM_DIR.resolve()), "external/CAT-Net"),
+        (str(DEFAULT_CATNET_UPSTREAM_DIR), "external/CAT-Net"),
+        (str(DEFAULT_PSCC_UPSTREAM_DIR.resolve()), "external/PSCC-Net"),
+        (str(DEFAULT_PSCC_UPSTREAM_DIR), "external/PSCC-Net"),
         (str(REPO_ROOT.resolve()), "."),
     ):
         if raw_root and raw_root in sanitized:
@@ -148,21 +155,23 @@ def _check_present_weight_hashes(
     checkpoints_dir: Path,
     upstream_dir: Path,
 ) -> list[str]:
-    """Verify SHA-256 of any present backbone or checkpoint before torch.load."""
+    """Verify SHA-256 of any present backbone (DTD) or checkpoint before torch.load."""
     mismatches: list[str] = []
-    for bname, meta in BACKBONE_FILES.items():
-        bpath, present = resolve_backbone_path(bname, checkpoints_dir=checkpoints_dir)
-        expected = meta.get("sha256")
-        if present and expected:
-            actual = _file_sha256(bpath)
-            if actual != expected:
-                disp = _display_path(bpath, checkpoints_dir, upstream_dir)
-                mismatches.append(
-                    f"Sai mã kiểm tra SHA-256 backbone: {disp} "
-                    f"(nhận {(actual or '')[:12]}…, kỳ vọng {expected[:12]}…)"
-                )
-
     spec = CHECKPOINTS[checkpoint_id]
+
+    if spec.model_id == "dtd":
+        for bname, meta in BACKBONE_FILES.items():
+            bpath, present = resolve_backbone_path(bname, checkpoints_dir=checkpoints_dir)
+            expected = meta.get("sha256")
+            if present and expected:
+                actual = _file_sha256(bpath)
+                if actual != expected:
+                    disp = _display_path(bpath, checkpoints_dir, upstream_dir)
+                    mismatches.append(
+                        f"Sai mã kiểm tra SHA-256 backbone: {disp} "
+                        f"(nhận {(actual or '')[:12]}…, kỳ vọng {expected[:12]}…)"
+                    )
+
     ckpt_path, ckpt_present = resolve_checkpoint_path(spec, checkpoints_dir=checkpoints_dir)
     if ckpt_present and spec.expected_sha256:
         actual = _file_sha256(ckpt_path)
@@ -179,14 +188,13 @@ def _build_status_snapshot(
     checkpoints_dir: Path,
     upstream_dir: Path,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Compute diagnostics once per request with SHA-256 verification and relative paths."""
+    """Compute per-model diagnostics with SHA-256 verification and relative paths."""
     raw_diag = get_runtime_diagnostics(
         checkpoints_dir=checkpoints_dir,
         upstream_dir=upstream_dir,
     )
 
     sanitized_backbones: dict[str, dict[str, Any]] = {}
-    backbone_missing: list[str] = []
     for bname, binfo in raw_diag["backbones"].items():
         bpath = Path(binfo["path"])
         present = bool(binfo["present"])
@@ -202,13 +210,6 @@ def _build_status_snapshot(
             "sha256": actual_sha,
             "sha256_verified": sha_ok,
         }
-        if not present:
-            backbone_missing.append(f"Trọng số backbone: {display_bpath}")
-        elif sha_ok is False:
-            backbone_missing.append(
-                f"Sai mã kiểm tra SHA-256 backbone: {display_bpath} "
-                f"(nhận {(actual_sha or '')[:12]}…, kỳ vọng {str(expected_sha)[:12]}…)"
-            )
 
     diagnostics = {
         **raw_diag,
@@ -218,61 +219,23 @@ def _build_status_snapshot(
         "registered_models": list_registered_models(),
     }
 
-    base_missing: list[str] = []
-    for pkg_name, ok in diagnostics["packages"].items():
-        if not ok:
-            base_missing.append(f"Thư viện Python: {pkg_name}")
-    if not diagnostics["upstream_dtd_present"]:
-        base_missing.append(
-            f"Mã nguồn upstream DTD: external/DocTamper/models/dtd.py "
-            f"(clone {UPSTREAM_REPO_URL} @ {UPSTREAM_COMMIT[:8]})"
-        )
-    base_missing.extend(backbone_missing)
-
     statuses: list[dict[str, Any]] = []
     for spec in CHECKPOINTS.values():
-        ckpt_path, ckpt_present = resolve_checkpoint_path(spec, checkpoints_dir=checkpoints_dir)
-        display_ckpt_path = _display_path(ckpt_path, checkpoints_dir, upstream_dir)
-        actual_sha = _file_sha256(ckpt_path) if ckpt_present else None
-        sha_verified: bool | None = (
-            (actual_sha == spec.expected_sha256)
-            if (actual_sha is not None and spec.expected_sha256 is not None)
-            else None
+        st = inspect_checkpoint_status(
+            spec,
+            checkpoints_dir=checkpoints_dir,
+            upstream_dir=upstream_dir,
+            diag=raw_diag,
         )
-
-        missing = list(base_missing)
-        if not ckpt_present:
-            missing.append(f"Trọng số checkpoint: {display_ckpt_path}")
-        elif sha_verified is False:
-            missing.append(
-                f"Sai mã kiểm tra SHA-256 checkpoint: {display_ckpt_path} "
-                f"(nhận {(actual_sha or '')[:12]}…, kỳ vọng {str(spec.expected_sha256)[:12]}…)"
-            )
-
-        statuses.append(
-            {
-                "id": spec.id,
-                "model_id": spec.model_id,
-                "run_id": spec.run_id,
-                "name": spec.name,
-                "short_name": spec.short_name,
-                "filename": ckpt_path.name if ckpt_present else spec.filename,
-                "description": spec.description,
-                "training_domain": spec.training_domain,
-                "recommended_threshold": spec.recommended_threshold,
-                "common_threshold": spec.common_threshold,
-                "selection_note": spec.selection_note,
-                "val_summary": spec.val_summary,
-                "test_summary": spec.test_summary,
-                "ready": len(missing) == 0,
-                "checkpoint_present": ckpt_present,
-                "checkpoint_path": display_ckpt_path,
-                "checkpoint_sha256": actual_sha,
-                "expected_sha256": spec.expected_sha256,
-                "sha256_verified": sha_verified,
-                "missing_requirements": missing,
-            }
+        status_dict = st.to_dict()
+        status_dict["checkpoint_path"] = _display_path(
+            st.checkpoint_path, checkpoints_dir, upstream_dir
         )
+        status_dict["missing_requirements"] = [
+            _sanitize_text_paths(item, checkpoints_dir, upstream_dir)
+            for item in st.missing_requirements
+        ]
+        statuses.append(status_dict)
 
     return statuses, diagnostics
 

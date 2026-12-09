@@ -17,6 +17,8 @@ services:
     environment:
       DOCTAMPER_CHECKPOINTS_DIR: /app/checkpoints
       DOCTAMPER_UPSTREAM_DIR: /app/external/DocTamper
+      CATNET_UPSTREAM: /app/external/CAT-Net
+      PSCC_NET_DIR: /app/external/PSCC-Net
       DOCTAMPER_RESULTS_DIR: /app/results
       # Tự động tải các checkpoint còn thiếu từ Google Drive folder + xác minh SHA-256 khi khởi động
       AUTO_DOWNLOAD_CHECKPOINTS: "true"

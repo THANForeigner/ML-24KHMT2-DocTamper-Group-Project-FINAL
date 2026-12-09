@@ -20,6 +20,10 @@ FROM python:3.13-slim AS python-builder
 
 ARG UPSTREAM_REPO_URL="https://github.com/qcf-568/DocTamper.git"
 ARG UPSTREAM_COMMIT="2d53389932f72941575adbb595377955d366881c"
+ARG CATNET_REPO_URL="https://github.com/mjkwon2021/CAT-Net.git"
+ARG CATNET_COMMIT="5eb85900b0e72423c95a8d41bc835b86c8671f8a"
+ARG PSCC_REPO_URL="https://github.com/proteus1991/PSCC-Net.git"
+ARG PSCC_COMMIT="53e5ff77d8dc5feddda060cd085f9b765761f816"
 # Override to https://download.pytorch.org/whl/cu126 (or cu128) for NVIDIA GPU builds.
 ARG PYTORCH_INDEX_URL="https://download.pytorch.org/whl/cpu"
 
@@ -35,10 +39,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libjpeg62-turbo-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Clone upstream DocTamper at the exact verified commit (without .git history)
-RUN git clone --filter=blob:none --no-checkout "${UPSTREAM_REPO_URL}" /opt/DocTamper \
-    && git -C /opt/DocTamper checkout "${UPSTREAM_COMMIT}" \
-    && rm -rf /opt/DocTamper/.git
+# Clone pinned upstream model sources (DTD, CAT-Net, PSCC-Net) without .git history.
+# (Swin-UPer and MVSS-Net are self-contained inside src/doctamper/models/.)
+RUN git clone --filter=blob:none --no-checkout "${UPSTREAM_REPO_URL}" /opt/external/DocTamper \
+    && git -C /opt/external/DocTamper checkout "${UPSTREAM_COMMIT}" \
+    && rm -rf /opt/external/DocTamper/.git \
+    && git clone --filter=blob:none --no-checkout "${CATNET_REPO_URL}" /opt/external/CAT-Net \
+    && git -C /opt/external/CAT-Net checkout "${CATNET_COMMIT}" \
+    && rm -rf /opt/external/CAT-Net/.git \
+    && git clone --filter=blob:none --no-checkout "${PSCC_REPO_URL}" /opt/external/PSCC-Net \
+    && git -C /opt/external/PSCC-Net checkout "${PSCC_COMMIT}" \
+    && rm -rf /opt/external/PSCC-Net/.git /opt/external/PSCC-Net/checkpoint /opt/external/PSCC-Net/models/hrnet_w18_small_v2.pth
 
 COPY --from=ghcr.io/astral-sh/uv:0.6 /uv /usr/local/bin/uv
 
@@ -66,6 +77,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:${PATH}" \
     DOCTAMPER_CHECKPOINTS_DIR=/app/checkpoints \
     DOCTAMPER_UPSTREAM_DIR=/app/external/DocTamper \
+    CATNET_UPSTREAM=/app/external/CAT-Net \
+    PSCC_NET_DIR=/app/external/PSCC-Net \
     DOCTAMPER_RESULTS_DIR=/app/results \
     AUTO_DOWNLOAD_CHECKPOINTS=true \
     CHECKPOINTS_GDRIVE_FOLDER_URL="${CHECKPOINTS_GDRIVE_FOLDER_URL}" \
@@ -82,9 +95,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libjpeg62-turbo \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy prebuilt virtualenv and pinned upstream DocTamper from builder stage
+# Copy prebuilt virtualenv and pinned upstream model sources from builder stage
 COPY --from=python-builder /opt/venv /opt/venv
-COPY --from=python-builder /opt/DocTamper "${DOCTAMPER_UPSTREAM_DIR}"
+COPY --from=python-builder /opt/external /app/external
 
 # Copy checkpoint downloader & entrypoint before app code so code edits never invalidate prefetch cache
 COPY scripts/download_checkpoints.py ./scripts/download_checkpoints.py

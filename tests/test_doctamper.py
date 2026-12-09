@@ -163,13 +163,24 @@ def test_fastapi_status_experiments_figures_and_inspect_guards(tmp_path: Path) -
     assert status_resp.status_code == 200
     status_data = status_resp.json()
     assert status_data["ready_checkpoints"] == 0
-    assert status_data["total_checkpoints"] == 2
-    assert len(status_data["checkpoints"]) == 2
-    assert "dtd" in status_data["runtime"]["registered_models"]
+    assert status_data["total_checkpoints"] == len(CHECKPOINTS)
+    assert len(status_data["checkpoints"]) == len(CHECKPOINTS)
+    assert set(status_data["runtime"]["registered_models"]) >= {
+        "catnet",
+        "dtd",
+        "mvss_net",
+        "pscc_net",
+        "swin_uper",
+    }
     ft_ckpt = next(c for c in status_data["checkpoints"] if c["id"] == "dtd_vn_finetuned")
     assert ft_ckpt["model_id"] == "dtd"
     assert ft_ckpt["run_id"] == "run_01_dtd_cltd_weighted"
     assert ft_ckpt["recommended_threshold"] == pytest.approx(0.30)
+    # Per-model readiness: Swin-UPer and MVSS-Net must not require DTD backbone files
+    swin_ckpt = next(c for c in status_data["checkpoints"] if c["id"] == "swin_uper_vn_finetuned")
+    mvss_ckpt = next(c for c in status_data["checkpoints"] if c["id"] == "mvss_net_vn_finetuned")
+    assert not any("vph_imagenet" in m for m in swin_ckpt["missing_requirements"])
+    assert not any("vph_imagenet" in m for m in mvss_ckpt["missing_requirements"])
     assert status_data["input_contract"]["max_file_size_mb"] == 10.0
 
     exp_resp = client.get("/api/experiments")
