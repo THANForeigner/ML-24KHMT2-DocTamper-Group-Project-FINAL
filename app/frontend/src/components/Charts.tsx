@@ -1,6 +1,282 @@
 import { useState } from "react";
-import type { ExperimentsData } from "../types";
+import type { ExperimentsData, MultiModelEntry } from "../types";
 import { ScrollableBox } from "./ScrollableBox";
+
+export type MultiModelView = "all" | "generation" | "copymove" | "splicing" | "q75" | "val";
+export type MultiModelMetric = "f1" | "iou" | "precision" | "recall";
+
+interface MultiModelBarChartProps {
+  models: MultiModelEntry[];
+  view: MultiModelView;
+  metric: MultiModelMetric;
+}
+
+function getMultiModelValue(
+  model: MultiModelEntry,
+  view: MultiModelView,
+  metric: MultiModelMetric,
+): { value: number | null; note: string } {
+  if (view === "q75") {
+    if (!model.robustness) {
+      return {
+        value: null,
+        note: model.status === "val_only" ? "Chưa bàn giao CSV test" : "Không đánh giá QF=75",
+      };
+    }
+    return {
+      value: model.robustness.q75_f1,
+      note: `Giữ lại ${(model.robustness.q75_retention * 100).toFixed(1)}% (drop ${model.robustness.q75_drop.toFixed(4)})`,
+    };
+  }
+  if (view === "val") {
+    if (!model.val) {
+      return {
+        value: null,
+        note: model.status === "zeroshot" ? "Zero-shot (không huấn luyện VN)" : "Chưa có dữ liệu Val",
+      };
+    }
+    const v = metric === "iou" ? model.val.val_iou : model.val.val_f1;
+    const ep = model.val.best_epoch !== null ? `Epoch ${model.val.best_epoch}` : "Best";
+    return {
+      value: v,
+      note: `${ep} · Val F1 ${model.val.val_f1.toFixed(4)} · Val IoU ${model.val.val_iou.toFixed(4)}`,
+    };
+  }
+  if (!model.test) {
+    return {
+      value: null,
+      note: "Chưa bàn giao CSV test (Val F1 = 0.6385)",
+    };
+  }
+  const bucket = model.test[view];
+  return {
+    value: bucket[metric],
+    note: `F1 ${bucket.f1.toFixed(4)} · IoU ${bucket.iou.toFixed(4)} · P ${bucket.precision.toFixed(4)} · R ${bucket.recall.toFixed(4)}`,
+  };
+}
+
+export function MultiModelBarChart({ models, view, metric }: MultiModelBarChartProps) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
+
+  const width = 720;
+  const rowHeight = 52;
+  const padLeft = 176;
+  const padRight = 104;
+  const padTop = 16;
+  const padBottom = 34;
+  const chartWidth = width - padLeft - padRight;
+  const height = padTop + models.length * rowHeight + padBottom;
+  const ticks = [0, 0.25, 0.5, 0.75, 1.0];
+
+  const rows = models.map((m) => ({
+    model: m,
+    ...getMultiModelValue(m, view, metric),
+  }));
+
+  const maxVal = rows.reduce((acc, r) => (r.value !== null && r.value > acc ? r.value : acc), -1);
+  const activeId = hoveredId ?? pinnedId;
+  const activeRow = rows.find((r) => r.model.checkpoint_id === activeId);
+
+  const metricLabel =
+    view === "q75"
+      ? "F1 ở QF=75"
+      : view === "val"
+        ? metric === "iou"
+          ? "Val IoU"
+          : "Val F1"
+        : metric.toUpperCase();
+
+  const togglePinned = (id: string) => {
+    setPinnedId((prev) => (prev === id ? null : id));
+  };
+
+  return (
+    <div className="chart-block">
+      <div className="chart-header-row">
+        <div className="chart-legend" style={{ marginBottom: 0 }}>
+          <span className="legend-item">
+            <span className="legend-swatch" style={{ background: "#11665e" }} />
+            RGB + DCT (DTD / CAT-Net)
+          </span>
+          <span className="legend-item">
+            <span className="legend-swatch" style={{ background: "#256d85" }} />
+            Thuần RGB (Swin-UPer / PSCC-Net)
+          </span>
+          <span className="legend-item">
+            <span className="legend-swatch" style={{ background: "#c08427" }} />
+            RGB + Edge/Noise (MVSS-Net)
+          </span>
+        </div>
+        <div className="chart-readout" aria-live="polite">
+          {activeRow ? (
+            <>
+              <strong>{activeRow.model.short_name}:</strong>{" "}
+              {activeRow.value !== null ? (
+                <>
+                  <strong>{activeRow.value.toFixed(4)}</strong> · {activeRow.note}
+                </>
+              ) : (
+                <span>{activeRow.note}</span>
+              )}
+            </>
+          ) : (
+            <span>Di chuột, nhấn hoặc dùng Tab lên từng mô hình để xem chi tiết ({metricLabel})</span>
+          )}
+        </div>
+      </div>
+
+      <ScrollableBox className="chart-scroll-wrap" cueText="Vuốt ngang để xem đầy đủ biểu đồ 6 mô hình →">
+        <svg
+          className="chart-svg"
+          viewBox={`0 0 ${width} ${height}`}
+          role="group"
+          aria-label={`Biểu đồ so sánh 6 mô hình theo ${metricLabel}`}
+        >
+          {ticks.map((t) => {
+            const x = padLeft + t * chartWidth;
+            return (
+              <g key={t}>
+                <line
+                  x1={x}
+                  y1={padTop}
+                  x2={x}
+                  y2={height - padBottom}
+                  stroke="#e3e7e1"
+                  strokeWidth="1"
+                />
+                <text
+                  x={x}
+                  y={height - 10}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fill="#536570"
+                  fontFamily="Space Grotesk, sans-serif"
+                >
+                  {t.toFixed(2)}
+                </text>
+              </g>
+            );
+          })}
+
+          {rows.map((row, idx) => {
+            const { model, value, note } = row;
+            const y0 = padTop + idx * rowHeight + 8;
+            const isHot = activeId === model.checkpoint_id;
+            const isLeader = value !== null && maxVal > 0 && Math.abs(value - maxVal) < 1e-6;
+            const barW = value !== null ? Math.max(3, value * chartWidth) : 0;
+
+            return (
+              <g
+                key={model.checkpoint_id}
+                tabIndex={0}
+                role="button"
+                aria-pressed={pinnedId === model.checkpoint_id}
+                aria-label={`${model.name}: ${value !== null ? `${metricLabel} ${value.toFixed(4)}` : note}`}
+                onMouseEnter={() => setHoveredId(model.checkpoint_id)}
+                onMouseLeave={() => setHoveredId(null)}
+                onFocus={() => setHoveredId(model.checkpoint_id)}
+                onBlur={() => setHoveredId(null)}
+                onClick={() => togglePinned(model.checkpoint_id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    togglePinned(model.checkpoint_id);
+                  }
+                }}
+                style={{ cursor: "pointer" }}
+              >
+                <rect
+                  x={4}
+                  y={y0 - 6}
+                  width={width - 8}
+                  height={44}
+                  rx="8"
+                  fill={isHot ? "#eef4f1" : "transparent"}
+                />
+                <text
+                  x={padLeft - 12}
+                  y={y0 + 13}
+                  textAnchor="end"
+                  fontSize="12.5"
+                  fontWeight={isLeader ? "700" : "600"}
+                  fill="#172c35"
+                >
+                  {model.short_name}
+                </text>
+                <text
+                  x={padLeft - 12}
+                  y={y0 + 28}
+                  textAnchor="end"
+                  fontSize="10.5"
+                  fill="#5e6f78"
+                >
+                  {model.input_modality}
+                </text>
+
+                {value !== null ? (
+                  <>
+                    <rect
+                      x={padLeft}
+                      y={y0 + 6}
+                      width={chartWidth}
+                      height={20}
+                      rx="5"
+                      fill="#f1f4ef"
+                    />
+                    <rect
+                      className="chart-bar"
+                      x={padLeft}
+                      y={y0 + 6}
+                      width={barW}
+                      height={20}
+                      rx="5"
+                      fill={model.color}
+                      fillOpacity={isHot ? 1 : 0.9}
+                    />
+                    <text
+                      x={padLeft + barW + 8}
+                      y={y0 + 20}
+                      fontSize="12.5"
+                      fontWeight={isLeader ? "700" : "600"}
+                      fill={isLeader ? "#0b4e49" : "#172c35"}
+                      fontFamily="Space Grotesk, sans-serif"
+                    >
+                      {value.toFixed(4)}
+                      {isLeader ? " ★" : ""}
+                    </text>
+                  </>
+                ) : (
+                  <>
+                    <rect
+                      x={padLeft}
+                      y={y0 + 6}
+                      width={chartWidth}
+                      height={20}
+                      rx="5"
+                      fill="#f7f8f5"
+                      stroke="#cfd7d2"
+                      strokeDasharray="4 4"
+                    />
+                    <text
+                      x={padLeft + 10}
+                      y={y0 + 20}
+                      fontSize="11.5"
+                      fill="#6b7a82"
+                      fontStyle="italic"
+                    >
+                      {note}
+                    </text>
+                  </>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+      </ScrollableBox>
+    </div>
+  );
+}
 
 interface ComparisonBarChartProps {
   rows: ExperimentsData["vn_comparison"];

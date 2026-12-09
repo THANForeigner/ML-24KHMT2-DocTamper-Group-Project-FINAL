@@ -28,6 +28,13 @@ OFFICIAL_DTD_MODEL_ID = "dtd"
 OFFICIAL_DTD_RUN_ID = "run_01_dtd_cltd_weighted"
 OFFICIAL_DTD_RUN_DIR = DEFAULT_RESULTS_DIR / "vietnam" / OFFICIAL_DTD_MODEL_ID / OFFICIAL_DTD_RUN_ID
 
+# Official completed Swin-UPer run on Vietnam Document Forgery V02
+OFFICIAL_SWIN_UPER_MODEL_ID = "swin_uper"
+OFFICIAL_SWIN_UPER_RUN_ID = "run_01_swin_uper_tuned"
+OFFICIAL_SWIN_UPER_RUN_DIR = (
+    DEFAULT_RESULTS_DIR / "vietnam" / OFFICIAL_SWIN_UPER_MODEL_ID / OFFICIAL_SWIN_UPER_RUN_ID
+)
+
 # Explicit input contract (see app/README.md & docs/experiment_protocol.md)
 ALLOWED_MIME_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
 ALLOWED_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp"})

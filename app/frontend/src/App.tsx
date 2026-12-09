@@ -101,7 +101,7 @@ export function App() {
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((v) => !v)}
         readyCount={status?.ready_checkpoints ?? 0}
-        totalCount={status?.total_checkpoints ?? 2}
+        totalCount={status?.total_checkpoints ?? 6}
         statusLoaded={status !== null}
         statusError={statusError}
       />

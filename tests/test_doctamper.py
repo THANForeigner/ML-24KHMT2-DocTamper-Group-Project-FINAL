@@ -139,6 +139,21 @@ def test_experiments_data_matches_official_run_and_repro_notebook() -> None:
     assert len(EXPERIMENTS_DATA["smoke_tests"]["model"]) == 7
     assert len(EXPERIMENTS_DATA["smoke_tests"]["application"]) == 6
     assert len(EXPERIMENTS_DATA["figures"]) == 11
+    assert len(EXPERIMENTS_DATA["swin_uper_figures"]) == 8
+
+    multi = EXPERIMENTS_DATA["multi_model_comparison"]
+    assert multi["test_images"] == 815
+    assert len(multi["models"]) == 6
+    by_id = {m["checkpoint_id"]: m for m in multi["models"]}
+    assert set(by_id) == set(CHECKPOINTS)
+    assert by_id["dtd_vn_finetuned"]["test"]["all"]["f1"] == pytest.approx(0.6835, abs=1e-4)
+    assert by_id["swin_uper_vn_finetuned"]["test"]["generation"]["f1"] == pytest.approx(0.8601, abs=1e-4)
+    assert by_id["catnet_vn_finetuned"]["test"]["all"]["f1"] == pytest.approx(0.5486, abs=1e-4)
+    assert by_id["dtd_pretrained"]["test"]["all"]["f1"] == pytest.approx(0.3900, abs=1e-4)
+    assert by_id["pscc_net_vn_finetuned"]["test"]["all"]["f1"] == pytest.approx(0.3558, abs=1e-4)
+    assert by_id["mvss_net_vn_finetuned"]["status"] == "val_only"
+    assert by_id["mvss_net_vn_finetuned"]["test"] is None
+    assert by_id["mvss_net_vn_finetuned"]["val"]["val_f1"] == pytest.approx(0.6385, abs=1e-4)
 
     assert len(EXPERIMENTS_DATA["reproduction_cvpr2023"]["table3"]) == 3
     assert len(EXPERIMENTS_DATA["reproduction_cvpr2023"]["table5"]) == 6
@@ -188,12 +203,18 @@ def test_fastapi_status_experiments_figures_and_inspect_guards(tmp_path: Path) -
     exp_json = exp_resp.json()
     assert exp_json["vn_comparison"][0]["finetuned"]["f1"] == pytest.approx(0.6835, abs=1e-4)
 
-    # Real figure endpoint serves PNGs and blocks traversal/non-PNGs
+    # Real figure endpoint serves PNGs for both DTD and Swin-UPer and blocks traversal/non-PNGs
     fig_url = exp_json["figures"][0]["url"]
     fig_resp = client.get(fig_url)
     assert fig_resp.status_code == 200
     assert fig_resp.headers["content-type"] == "image/png"
     assert fig_resp.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+    swin_fig_url = exp_json["swin_uper_figures"][0]["url"]
+    swin_fig_resp = client.get(swin_fig_url)
+    assert swin_fig_resp.status_code == 200
+    assert swin_fig_resp.headers["content-type"] == "image/png"
+    assert swin_fig_resp.content[:8] == b"\x89PNG\r\n\x1a\n"
 
     assert client.get("/api/results/dtd/run_01_dtd_cltd_weighted/figures/nonexistent.png").status_code == 404
     assert client.get("/api/results/dtd/run_01_dtd_cltd_weighted/figures/..%2fmodel_config.json").status_code == 404

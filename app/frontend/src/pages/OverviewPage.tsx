@@ -19,8 +19,9 @@ export function OverviewPage({
   onRetryStatus,
 }: OverviewPageProps) {
   const readyCount = status?.ready_checkpoints ?? 0;
-  const totalCount = status?.total_checkpoints ?? 2;
+  const totalCount = status?.total_checkpoints ?? 6;
   const checkpoints = status?.checkpoints ?? [];
+  const registeredModelCount = status?.runtime.registered_models?.length ?? 5;
   const anyBackboneHashMismatch = Object.values(status?.runtime.backbones ?? {}).some(
     (b) => b.present && b.sha256_verified === false,
   );
@@ -45,10 +46,10 @@ export function OverviewPage({
             <em>kể chuyện giả mạo.</em>
           </h1>
           <p>
-            Tích hợp trực tiếp mô hình DTD hoàn chỉnh (
-            <code className="code-inline">{runMeta?.run_id ?? "run_01_dtd_cltd_weighted"}</code>
-            ) qua chuẩn <code className="code-inline">DTDAdapter</code> &amp; Model Registry. Đối
-            chiếu bản gốc CVPR 2023 với bản fine-tune tiếng Việt trên cả miền RGB và hệ số DCT.
+            Tích hợp trực tiếp <strong>{totalCount} checkpoint ({registeredModelCount} kiến trúc)</strong>{" "}
+            — DTD, Swin-UPer, CAT-Net v2, PSCC-Net và MVSS-Net — qua chuẩn{" "}
+            <code className="code-inline">ForgeryModelAdapter</code> &amp; Model Registry. Đối chiếu
+            trên cả miền RGB, hệ số DCT và biên/nhiễu trên bộ dữ liệu tài liệu tiếng Việt.
           </p>
           <div className="hero-line" aria-hidden="true" />
           <div className="hero-bottom">
@@ -122,10 +123,11 @@ export function OverviewPage({
 
           <article className="panel panel-stack panel-interactive">
             <span className="card-index">02 — COMPARE</span>
-            <h3>So sánh thực nghiệm &amp; Báo cáo DTD</h3>
+            <h3>So sánh thực nghiệm {totalCount} mô hình</h3>
             <p className="section-note">
-              Đối chiếu Zero-shot vs Fine-tuned trên 815 ảnh tiếng Việt, độ bền nén JPEG (giữ lại
-              81.65% F1 ở QF=75), ma trận nhầm lẫn cấp ảnh, benchmark T4 và bộ ảnh định tính.
+              Đối chiếu toàn diện {totalCount} checkpoint (DTD FT/Pretrained, Swin-UPer, CAT-Net v2,
+              PSCC-Net, MVSS-Net) trên 815 ảnh tiếng Việt, độ bền nén JPEG QF=75, benchmark T4 và bộ
+              ảnh định tính chính thức.
             </p>
             <div className="panel-actions">
               <button
@@ -133,7 +135,7 @@ export function OverviewPage({
                 className="btn btn-secondary btn-full"
                 onClick={() => onNavigate("experiments")}
               >
-                <span>Xem báo cáo &amp; biểu đồ chính thức</span>
+                <span>Xem bảng đối chiếu {totalCount} mô hình</span>
                 <IconArrowRight className="btn-arrow" />
               </button>
             </div>
@@ -159,10 +161,10 @@ export function OverviewPage({
       <section className="section-block stagger-3">
         <div className="section-header">
           <span className="eyebrow">Bộ sưu tập / 02</span>
-          <h2>Hai checkpoint DTD trong Model Registry</h2>
+          <h2>{totalCount} checkpoint ({registeredModelCount} kiến trúc) trong Model Registry</h2>
           <p className="lead">
-            Cùng kiến trúc 66,93 triệu tham số (Swin Transformer + FPH/VPH + Multi-View Iterative
-            Decoder), xác minh tính toàn vẹn SHA-256 trước khi nạp trọng số.
+            Mỗi mô hình cài đặt chuẩn <code className="code-inline">ForgeryModelAdapter</code> độc
+            lập, hỗ trợ suy luận trực tiếp trên cùng một tài liệu và xác minh mã SHA-256 khi khả dụng.
           </p>
         </div>
 
