@@ -1,4 +1,4 @@
-"""Model adapter registry for multi-model document forgery inspection."""
+"""Model adapter registry for multi-model document forgery inspection (all 5 protocol models)."""
 
 from __future__ import annotations
 
@@ -6,11 +6,17 @@ from pathlib import Path
 from typing import Any, Type
 
 from .base import ForgeryModelAdapter
+from .catnet.adapter import CATNetAdapter
 from .dtd.adapter import DTDAdapter
+from .mvss_net.adapter import MVSSNetAdapter
+from .pscc_net.adapter import PSCCAdapter
 from .swin_uper.adapter import SwinUPerAdapter
 
 _ADAPTER_REGISTRY: dict[str, Type[ForgeryModelAdapter]] = {
+    "catnet": CATNetAdapter,
     "dtd": DTDAdapter,
+    "mvss_net": MVSSNetAdapter,
+    "pscc_net": PSCCAdapter,
     "swin_uper": SwinUPerAdapter,
 }
 

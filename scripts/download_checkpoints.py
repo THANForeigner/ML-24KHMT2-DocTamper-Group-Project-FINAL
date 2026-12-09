@@ -51,6 +51,9 @@ KNOWN_FOLDER_SHA256: dict[str, str] = {
     "swin_uper/run_01_swin_uper_tuned/best.pth": (
         "7bf0390a1a4c216f7dd0dd8bc6e69728f76b637fc4fcbd310a3304964b5ec608"
     ),
+    "mvss_net/best.pth": (
+        "3b62699d132cd8bc3612cd174449ed870ca322546f4ba3897b31d38b7a73c26d"
+    ),
 }
 
 # Normalize top-level Drive directory names to canonical model_id folder names
