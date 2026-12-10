@@ -171,12 +171,13 @@ CHECKPOINTS: dict[str, CheckpointSpec] = {
     "mvss_net_vn_finetuned": CheckpointSpec(
         id="mvss_net_vn_finetuned",
         model_id="mvss_net",
-        run_id="run_01_mvss_finetune",
+        run_id="run_01_mvssnet_weighted",
         name="MVSS-Net Fine-tuned · Tiếng Việt",
         short_name="MVSS-Net (VN · Edge+Noise)",
         filename="best.pth",
         candidate_relpaths=(
             "mvss_net/best.pth",
+            "mvss_net/run_01_mvssnet_weighted/best.pth",
             "mvss_net/run_01_mvss_finetune/best.pth",
         ),
         description=(
@@ -187,9 +188,9 @@ CHECKPOINTS: dict[str, CheckpointSpec] = {
         expected_sha256="3b62699d132cd8bc3612cd174449ed870ca322546f4ba3897b31d38b7a73c26d",
         recommended_threshold=0.50,
         common_threshold=0.50,
-        selection_note="Checkpoint fine-tuned tốt nhất (Epoch 6 · Val F1 = 0.6385, Val IoU = 0.4690).",
+        selection_note="Checkpoint fine-tuned tốt nhất (Epoch 6/13 · Val F1 = 0.6385, Val IoU = 0.4690).",
         val_summary="Val F1 0.6385 · Val IoU 0.4690 (Epoch 6)",
-        test_summary="Sẵn sàng suy luận độc lập trên ảnh JPG/PNG 512×512 (tiling 512/384)",
+        test_summary="Test F1 0.5364 · Gen F1 0.7155 · Q75 retention 96.27% (815 ảnh VN)",
     ),
     "catnet_vn_finetuned": CheckpointSpec(
         id="catnet_vn_finetuned",

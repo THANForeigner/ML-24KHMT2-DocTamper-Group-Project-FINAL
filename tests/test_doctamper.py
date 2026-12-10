@@ -151,8 +151,12 @@ def test_experiments_data_matches_official_run_and_repro_notebook() -> None:
     assert by_id["catnet_vn_finetuned"]["test"]["all"]["f1"] == pytest.approx(0.5486, abs=1e-4)
     assert by_id["dtd_pretrained"]["test"]["all"]["f1"] == pytest.approx(0.3900, abs=1e-4)
     assert by_id["pscc_net_vn_finetuned"]["test"]["all"]["f1"] == pytest.approx(0.3558, abs=1e-4)
-    assert by_id["mvss_net_vn_finetuned"]["status"] == "val_only"
-    assert by_id["mvss_net_vn_finetuned"]["test"] is None
+    assert by_id["mvss_net_vn_finetuned"]["status"] == "completed"
+    assert by_id["mvss_net_vn_finetuned"]["run_id"] == "run_01_mvssnet_weighted"
+    assert by_id["mvss_net_vn_finetuned"]["test"]["all"]["f1"] == pytest.approx(0.5364, abs=1e-4)
+    assert by_id["mvss_net_vn_finetuned"]["test"]["generation"]["f1"] == pytest.approx(0.7155, abs=1e-4)
+    assert by_id["mvss_net_vn_finetuned"]["robustness"]["q75_retention"] == pytest.approx(0.9627, abs=1e-4)
+    assert by_id["mvss_net_vn_finetuned"]["benchmark"]["e2e_mean_ms"] == pytest.approx(98.87, abs=0.05)
     assert by_id["mvss_net_vn_finetuned"]["val"]["val_f1"] == pytest.approx(0.6385, abs=1e-4)
 
     assert len(EXPERIMENTS_DATA["reproduction_cvpr2023"]["table3"]) == 3

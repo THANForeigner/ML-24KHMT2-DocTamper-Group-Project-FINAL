@@ -508,7 +508,7 @@ def load_multi_model_comparison(
             "model_id": "mvss_net",
             "name": "MVSS-Net Fine-tuned (VN)",
             "short_name": "MVSS-Net FT",
-            "run_id": None,
+            "run_id": "run_01_mvssnet_weighted" if mvss_test else None,
             "input_modality": "RGB + Edge/Noise",
             "color": "#c08427",
             "status": "completed" if mvss_test else "val_only",
@@ -518,7 +518,7 @@ def load_multi_model_comparison(
             "robustness": mvss_rob,
             "benchmark": mvss_bench,
             "source_note": (
-                "results/vietnam/mvss_net/ (đầy đủ test CSV)"
+                "results/vietnam/mvss_net/run_01_mvssnet_weighted/ (ResNet-50 + ESB + BayarConv + DAHead)"
                 if mvss_test
                 else "Chỉ có metadata từ checkpoint best.pth (Epoch 6, Val F1=0.6385); chưa bàn giao gói CSV đánh giá tập test."
             ),

@@ -1,0 +1,2 @@
+Model,Best epoch,Epochs completed,Best val F1,Best val IoU,Train time (s),Peak VRAM (MB)
+MVSS-Net,6,13,0.6385373389111135,0.4690083372543002,7444.001746416092,7452.78759765625

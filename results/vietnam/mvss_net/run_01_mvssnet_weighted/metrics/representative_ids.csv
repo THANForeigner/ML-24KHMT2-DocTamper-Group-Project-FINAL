@@ -1,0 +1,13 @@
+sample_key,tamper_type
+test/Generation/1693_0a99640c_cut_02,Generation
+test/Generation/1742_af6b5f40_cut_01,Generation
+test/Generation/1772_b1c24d80_cut_02,Generation
+test/Generation/1788_15883705_cut_02,Generation
+test/CopyMove/1833_cut_02,CopyMove
+test/CopyMove/1848_cut_02,CopyMove
+test/CopyMove/1895_cut_01,CopyMove
+test/CopyMove/1917_cut_02,CopyMove
+test/Splicing/1979_cut_01,Splicing
+test/Splicing/2033_cut_01,Splicing
+test/Splicing/2060_cut_01,Splicing
+test/Splicing/2069_cut_02,Splicing
