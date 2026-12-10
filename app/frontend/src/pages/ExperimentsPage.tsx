@@ -558,10 +558,10 @@ export function ExperimentsPage({
             <strong>Generation (F1 = 0.8601)</strong> và giữ lại tới <strong>92.42%</strong> F1 ở
             mức nén QF=75; <strong>CAT-Net v2</strong> cân bằng tốt trên ảnh nén (90.96% giữ lại,
             VRAM chỉ 635 MB); <strong>PSCC-Net</strong> nhỏ gọn nhất (2.75M tham số, Recall 0.8226)
-            nhưng nhạy cảm với tái nén JPEG; <strong>MVSS-Net Fine-tuned</strong> đã tích hợp adapter
-            &amp; trọng số thật (<code className="code-inline">Val F1 = 0.6385</code> tại Epoch 6),
-            phần chỉ số Test/Robustness/Benchmark đang để <code className="code-inline">—</code> do
-            chưa có gói CSV tập test được bàn giao vào repository.
+            nhưng nhạy cảm với tái nén JPEG; <strong>MVSS-Net Fine-tuned</strong> đạt{" "}
+            <code className="code-inline">All F1 = 0.5364</code> (<code className="code-inline">Generation = 0.7155</code>)
+            và giữ lại tới <strong>96.27%</strong> F1 tại mức nén QF=75 — bền vững nhất toàn bảng trước tái nén JPEG
+            (nhưng VRAM cao nhất ở mức 3.307 MB).
           </div>
         </section>
       )}

@@ -1,0 +1,24 @@
+{
+  "model_id": "mvssnet",
+  "run_id": "run_01_mvssnet_weighted",
+  "architecture": "MVSS-Net (ResNet50 ESB + BayarConv NSB + Dual Attention)",
+  "upstream_repo": "https://github.com/dong03/MVSS-Net",
+  "upstream_commit": "cc2aed77a823723015f95e4a6a3e344f3ddb7ccc",
+  "pretrained_source": "mvssnet_casia.pt",
+  "input_size": [
+    512,
+    512
+  ],
+  "total_params": 146880335,
+  "trainable_params": 146811215,
+  "loss": "0.8*Dice(mask) + 0.2*Dice(edge) + 0.5*BCE(mask)",
+  "optimizer": "AdamW(weight_decay=1e-4)",
+  "scheduler": "CosineAnnealingLR(T_max=30, eta_min=1e-05)",
+  "lr_init": 0.0001,
+  "batch_size": 8,
+  "epochs": 30,
+  "amp_train": true,
+  "augmentation": "Dynamic JPEG QF in [75,100] (p=0.5) + HFlip/VFlip (p=0.5)",
+  "weighted_sampler": true,
+  "seed": 42
+}

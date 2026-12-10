@@ -1,0 +1,9 @@
+{
+  "model_id": "mvssnet",
+  "run_id": "run_01_mvssnet_weighted",
+  "seed": 42,
+  "upstream_commit": "cc2aed77a823723015f95e4a6a3e344f3ddb7ccc",
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "gpu": "Tesla T4"
+}

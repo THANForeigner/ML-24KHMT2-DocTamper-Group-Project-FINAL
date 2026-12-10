@@ -54,13 +54,13 @@ Key observation on `Generation`:
 | Model / Checkpoint | Input Modality | All F1 | All IoU | Gen F1 | CopyMove F1 | Splicing F1 | QF=75 Retention | Val F1 | Params / Size |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | DTD Fine-tuned (`run_01_dtd_cltd_weighted`) | RGB + DCT | **0.6835** | **0.5192** | 0.8305 | **0.4661** | **0.5972** | 81.65% | 0.7124 | 66.93M / 257.20 MB |
-| Swin-UPer Fine-tuned (`run_01_swin_uper_tuned`) | RGB | 0.6038 | 0.4324 | **0.8601** | 0.4110 | 0.4274 | **92.42%** | **0.7948** | 121.16M / 462.34 MB |
+| Swin-UPer Fine-tuned (`run_01_swin_uper_tuned`) | RGB | 0.6038 | 0.4324 | **0.8601** | 0.4110 | 0.4274 | 92.42% | **0.7948** | 121.16M / 462.34 MB |
 | CAT-Net v2 Fine-tuned (`cat-02-c0fd4011c0e8`) | RGB + DCT | 0.5486 | 0.3780 | 0.7351 | 0.3396 | 0.4195 | 90.96% | 0.5768 | 114.26M / 437.41 MB |
+| MVSS-Net Fine-tuned (`run_01_mvssnet_weighted`) | RGB + Edge/Noise | 0.5364 | 0.3665 | 0.7155 | 0.3046 | 0.4508 | **96.27%** | 0.6385 | 146.88M / 560.97 MB |
 | DTD Pretrained (Zero-shot, `dtd_doctamper.pth`) | RGB + DCT | 0.3900 | 0.2422 | 0.3264 | 0.3812 | 0.4832 | N/A | N/A | 66.93M / 257.20 MB |
 | PSCC-Net Fine-tuned (`run_01_pscc_finetune`) | RGB | 0.3558 | 0.2164 | 0.7011 | 0.2737 | 0.2083 | 37.39% | 0.3806 | **2.75M / 10.69 MB** |
-| MVSS-Net Fine-tuned (`mvss_net/best.pth`) | RGB + Edge/Noise | N/A | N/A | N/A | N/A | N/A | N/A | 0.6385 | 146.88M / 560.97 MB |
 
-*Note: `MVSS-Net` currently provides verified checkpoint validation metadata (`Epoch 6, Val F1 = 0.6385, Val IoU = 0.4690`) only; test/robustness/benchmark CSV artifacts are marked `N/A` until submitted.*
+*Note: All 5 fine-tuned models and DTD zero-shot now have verified full test CSV bundles on the locked 815-image Vietnam Document Forgery V02 test split. MVSS-Net (`run_01_mvssnet_weighted`) achieves the highest JPEG QF=75 retention (`96.27%`, dropping only `0.0200` F1).*
 
 ---
 
@@ -97,3 +97,4 @@ The two top-performing models exhibit **clear architectural complementarity**:
 ### 4. Artifact Provenance Links
 - Swin-UPer metrics & config: `results/vietnam/swin_uper/run_01_swin_uper_tuned/` (`model_config.json`, `thresholds.json`, `metrics/exp2_finetuned_metrics.csv`, `metrics/robustness_jpeg.csv`, `metrics/inference_benchmark.csv`)
 - DTD metrics & config: `results/vietnam/dtd/run_01_dtd_cltd_weighted/` (`model_config.json`, `thresholds.json`, `metrics/exp2_finetuned_metrics.csv`, `metrics/robustness_jpeg.csv`, `metrics/inference_benchmark.csv`)
+- MVSS-Net metrics & config: `results/vietnam/mvss_net/run_01_mvssnet_weighted/` (`MODEL_REPORT.md`, `model_config.json`, `metrics/exp2_finetuned_metrics.csv`, `metrics/robustness_jpeg.csv`, `metrics/inference_benchmark.csv`)
