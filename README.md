@@ -10,17 +10,30 @@ inspection website backed by shared inference code in `src/doctamper/`.
 
 ```text
 notebooks/    Colab notebooks, including saved experiment outputs
-src/doctamper/ Shared DTD preprocessing, checkpoint loader, inference, and metrics
+src/doctamper/ Shared five-model adapters, training, inference, and metrics
 app/          React (Vite) + FastAPI inspection website and Vietnamese user guide (app/README.md)
-scripts/      Helper script to auto-download and SHA-256-verify DTD checkpoints
+scripts/      Checkpoint downloads, retraining, notebook builders, and report tools
 Dockerfile    Multi-stage Docker setup (+ docker-compose.yml, docker-entrypoint.sh)
 tests/        Automated tests for preprocessing, diagnostics, and FastAPI endpoints
-data/         Dataset documentation and fixed split manifest (when available)
+data/         Dataset documentation and verified fixed split manifest
 checkpoints/  Model download links and provenance; weights stay outside Git
 results/      Small experiment artifacts organized by experiment and run
-docs/         Paper, code, and evaluation protocol documentation
-report/       IEEE report sources, figures, and final submission references
+docs/         Evaluation protocol, training guides, and historical report audit
+report/       FIT-HCMUS LaTeX sources, figures, and final report PDF
 ```
+
+## Continue the project
+
+The [final report](report/main.pdf) follows the [assignment](ml-model.pdf) and
+[FIT-HCMUS template](https://github.com/lenbui/report-template).
+It uses the completed DTD, CAT-Net v2, MVSS-Net and PSCC-Net runs and the
+21 re-evaluated Swin-UPer snapshots. See [report sources and build instructions](report/README.md)
+for the exact run selection and the distinction between FP16 snapshots and original test results.
+
+For CAT-Net, use the [Kaggle training notebook](notebooks/CATNET_VN_Kaggle_Training.ipynb)
+then the [test notebook](notebooks/CATNET_VN_Kaggle_Test.ipynb).
+Read the [CAT-Net handoff](docs/training/CATNET_HANDOFF.md) before a long run.
+For local script-based training, see [LOCAL_RETRAINING.md](docs/training/LOCAL_RETRAINING.md).
 
 ## Run the web app
 
@@ -104,7 +117,7 @@ human visual reference and leakage audits only).
 
 The reproduction and Vietnamese notebooks use different metric aggregation
 protocols. Document them explicitly; do not compare their scores as equivalent.
-See [documentation](docs/README.md) for the planned experiment protocol.
+See [documentation](docs/README.md) for the protocol and current training guides.
 
 ## Model weights and what the web app shows without them
 
@@ -121,6 +134,15 @@ checklist. Live results appear only after the weights, the pinned upstream
 rendering path is covered by a test double in `tests/test_doctamper.py`, while the
 official DTD metrics and 11 evaluation/qualitative figures are loaded live from
 `results/vietnam/dtd/run_01_dtd_cltd_weighted/`.
+
+## Full learning-curve reruns (local GPU)
+
+The five-model rerun pipeline logs full-split Train and Validation loss, F1,
+IoU and Accuracy at every epoch and writes separate `run_02_full_learning_curves`
+artifacts. See [local retraining](docs/training/LOCAL_RETRAINING.md) for setup,
+resume behavior, hardware adjustments and output locations. Queue progress is
+stored in `results/retraining_logs/run_02_full_learning_curves/queue_status.json`.
+Use the [report build instructions](report/README.md) to reproduce the submitted PDF.
 
 ## License and attribution
 
