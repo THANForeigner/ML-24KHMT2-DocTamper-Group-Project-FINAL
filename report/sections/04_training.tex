@@ -1,0 +1,57 @@
+\section{Cấu hình huấn luyện và thực nghiệm}\label{sec:training}
+\subsection{Hàm mất mát}
+Do pixel giả mạo chỉ chiếm 0,85\% diện tích ảnh, tối ưu theo Accuracy dễ dẫn đến nghiệm dự đoán toàn ảnh sạch. Các mô hình đều kết hợp hàm phạt từng pixel (Binary Cross-Entropy -- BCE) với hàm tối ưu trực tiếp độ chồng lấp vùng như soft Dice~\cite{milletari2016vnet} hoặc Lovász-Softmax~\cite{berman2018} (hàm thay thế khả vi cho IoU):
+\begin{align}
+\mathcal L_{BCE}&=-\frac{1}{N}\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)],\\
+\mathcal L_{Dice}&=1-\frac{2\sum_i p_i y_i+\epsilon}{\sum_i p_i+\sum_i y_i+\epsilon}.
+\end{align}
+Bảng~\ref{tab:loss} liệt kê hàm mất mát thực tế của từng mô hình. Do công thức khác nhau, trị số loss chỉ dùng để theo dõi hội tụ nội bộ của từng mô hình.
+
+\begin{table}[htbp]\centering\small
+\caption{Hàm mất mát thực tế của năm mô hình (đơn vị: không thứ nguyên). Aux và edge là các nhánh giám sát phụ.}\label{tab:loss}
+\begin{tabularx}{\textwidth}{l X}\toprule
+Mô hình & Hàm mất mát\\\midrule
+DTD & Cross-Entropy + Lovász-Softmax (tính trên toàn batch).\\
+CAT-Net & Cross-Entropy + Lovász-Softmax (tính trung bình theo từng ảnh).\\
+PSCC-Net & Tổng bốn BCE đa thang, cân bằng trọng số theo batch.\\
+Swin-UPer & BCE + Dice cho nhánh chính, cộng $0{,}4\mathcal L_{aux}$.\\
+MVSS-Net & $0{,}8\mathcal L_{Dice(mask)}+0{,}2\mathcal L_{Dice(edge)}+0{,}5\mathcal L_{BCE(mask)}$.\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Thuật toán tối ưu và siêu tham số}
+Cấu hình bộ tối ưu (Adam~\cite{kingma2015adam}, AdamW~\cite{loshchilov2019adamw}), tốc độ học, lịch học và điều chuẩn được tổng hợp ở Bảng~\ref{tab:optim}; kích thước batch, ngân sách epoch và tăng cường dữ liệu nằm ở Bảng~\ref{tab:batch}.
+
+\begin{table}[htbp]\centering\small
+\caption{Bộ tối ưu, tốc độ học (LR, không thứ nguyên) và kỹ thuật điều chuẩn.}\label{tab:optim}
+\begin{tabularx}{\textwidth}{l l l X}\toprule
+Mô hình & Optimizer & LR & Scheduler và điều chuẩn\\\midrule
+DTD & AdamW & $10^{-4}$ & Cosine đến $10^{-5}$; weight decay $10^{-4}$; gradient clip $1{,}0$.\\
+CAT-Net & AdamW & $10^{-5}$ & Warmup 1,5 ep, cosine đến $10^{-6}$; weight decay $10^{-4}$; cố định BN; gradient clip $1{,}0$.\\
+PSCC-Net & Adam & $10^{-4}$ & StepLR (bước 5 ep, nhân 0,5); gradient clip $1{,}0$.\\
+Swin-UPer & AdamW & $3\cdot10^{-5}$ & LR decoder $3\cdot10^{-4}$; warmup 2 ep rồi cosine; weight decay 0,01; drop-path 0,3; Dropout2d 0,1.\\
+MVSS-Net & AdamW & $10^{-4}$ & Cosine $T_{max}=30$, cận dưới $10^{-5}$; weight decay $10^{-4}$; gradient clip $1{,}0$.\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Kích thước batch (đơn vị: ảnh/batch), ngân sách huấn luyện (đơn vị: epoch) và tăng cường dữ liệu; toàn bộ thực nghiệm dùng seed 42.}\label{tab:batch}
+\begin{tabularx}{\textwidth}{l r r X}\toprule
+Mô hình & Batch vật lý & Hiệu dụng & Ngân sách, dừng sớm và tăng cường dữ liệu\\\midrule
+DTD & 2 & 8 & Tối đa 30 ep, patience 7; CLTD $q_{\min}:100\to75$, xác suất nén 0,5.\\
+CAT-Net & 4 & 8 & Tối đa 30 ep, patience 6; QF đều 75--100, xác suất 0,5.\\
+PSCC-Net & 2 & 6 & Tối đa 30 ep, patience 7; crop $256\times256$, tám phép xoay/lật.\\
+Swin-UPer & 4 & 16 & Tối đa 30 ep, patience 7; xoay/lật, sáng/tương phản nhẹ, JPEG QF 70--100 (xác suất 0,5).\\
+MVSS-Net & 2 & 8 & Tối đa 30 ep, patience 7; JPEG QF 75--100, lật ngang/dọc.\\\bottomrule
+\end{tabularx}\end{table}
+
+Nhóm dùng tích lũy gradient để đạt kích thước batch hiệu dụng như Bảng~\ref{tab:batch} trên GPU RTX 4060 Laptop và Tesla T4, kèm mixed precision (trừ PSCC-Net chạy FP32). Riêng DTD áp dụng lịch nén tăng dần CLTD~\cite{qu2023}: cận dưới chất lượng giảm dần theo số bước cập nhật $u$ theo quy tắc $q_{\min}=\max(75,100-\lfloor u/350\rfloor)$ (từ 100 xuống 75 tại epoch 25), giúp mô hình học ảnh chất lượng cao trước rồi mới thích nghi với nén mạnh.
+
+\subsection{Tinh chỉnh cấu hình và thước đo đánh giá}
+Nhóm tinh chỉnh siêu tham số theo phương pháp thử nghiệm thủ công có kiểm soát trên tập validation. Với Swin-UPer, khảo sát bốn cấu hình ngắn (5 epoch) cho thấy Swin-Base dùng BCE+Dice (LR $3\cdot10^{-5}$, F1 validation 0,7234) vượt trội hơn Swin-Small BCE+Lovász (0,7040), Swin-Base Focal~\cite{lin2017focal}+Dice (0,6992) và Swin-Base BCE+Lovász (0,6490) nên được chọn để chạy đầy đủ. Với CAT-Net, thử nghiệm thăm dò chọn tốc độ học $10^{-5}$ (hội tụ ổn định hơn $10^{-4}$ và cao hơn $5\cdot10^{-6}$) cùng chế độ nén JPEG đều 75--100 (F1 validation 0,5768 so với 0,5725 của CLTD). Ba mô hình còn lại giữ nguyên siêu tham số chuẩn theo bài báo gốc. Toàn bộ thực nghiệm chọn checkpoint tốt nhất theo pixel micro-F1 trên validation ở ngưỡng 0,5, dừng sớm sau 6--7 epoch không cải thiện và cố định seed 42.
+
+Các thước đo định lượng trên 815 ảnh test được tính theo công thức micro-average từ tổng TP, FP, FN, TN toàn tập:
+\begin{align}
+P&=\frac{TP}{TP+FP},\quad R=\frac{TP}{TP+FN},\quad F1=\frac{2TP}{2TP+FP+FN},\\
+IoU&=\frac{TP}{TP+FP+FN},\quad Accuracy=\frac{TP+TN}{TP+TN+FP+FN}.
+\end{align}
+Để đánh giá độ bền trước tái nén JPEG, ảnh test được nén độc lập ở QF 90, 80, 75 (giữ nguyên nhãn thật và ngưỡng 0,5; trích lại DCT/Q-table cho DTD và CAT-Net), đo bằng tỷ lệ giữ hiệu năng $\mathrm{Retention}=F1_{Q75}/F1_{\text{Gốc}}\times100\%$.
+\FloatBarrier

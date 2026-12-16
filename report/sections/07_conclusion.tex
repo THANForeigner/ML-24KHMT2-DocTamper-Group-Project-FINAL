@@ -1,0 +1,4 @@
+\section{Kết luận}
+Trên bộ dữ liệu Vietnam Document Forgery V02, DTD đạt kết quả tốt nhất trong năm mô hình với F1 0,6995 và IoU 0,5379 trên 815 ảnh test, dẫn đầu trên cả ba nhóm thao tác (Generation, CopyMove, Splicing) và cả ba mức tái nén JPEG (Q90, Q80, Q75). Việc kết hợp đặc trưng thị giác và thống kê nén JPEG mang lại lợi thế rõ rệt cho bài toán định vị giả mạo trên tài liệu văn bản.
+
+Hạn chế chính là Recall mới đạt 0,6055 (bỏ sót gần 40\% pixel giả mạo, tập trung ở các vùng sửa nhỏ dưới 0,5\% diện tích ảnh và nhóm CopyMove). Do đó, mô hình phù hợp làm công cụ gợi ý vùng nghi vấn hỗ trợ kiểm duyệt thủ công hơn là kết luận tự động tuyệt đối. Hướng phát triển tiếp theo là mở rộng dữ liệu ảnh chụp/tài liệu quét thực tế và cải thiện khả năng phát hiện các vùng CopyMove kích thước nhỏ.

@@ -1,0 +1,39 @@
+\section{Kết quả thực nghiệm}
+\subsection{Quá trình học (Learning Curves) và lựa chọn checkpoint}
+Nhóm ghi nhận loss và F1 trên toàn bộ 2.973 ảnh Train và 819 ảnh Validation ở chế độ đánh giá không tăng cường dữ liệu. Bảng~\ref{tab:training} tóm lược mốc epoch chọn, tổng số epoch đã chạy và điểm F1 của năm mô hình; đường đứt nét dọc trong các Hình~\ref{fig:lc_dtd}--\ref{fig:lc_pscc_net} đánh dấu epoch đạt F1 validation cao nhất.
+\input{tables/training}
+
+\newcommand{\curves}[3]{\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/#1.pdf}
+\caption[Đường cong học (Loss và F1) của #2]{Loss và F1 trên Train và Validation của #2 (đường đứt nét: epoch chọn #3).}\label{fig:lc_#1}
+\end{figure}}
+\curves{dtd}{DTD}{29}
+\textbf{DTD (Hình~\ref{fig:lc_dtd}):} F1 validation tăng từ 0,5464 lên đỉnh 0,7190 tại epoch 29. Giai đoạn đầu dao động rõ (rớt từ 0,6297 ở epoch 3 xuống 0,4823 ở epoch 6 rồi bật lên 0,6530 ở epoch 7), sau đó hội tụ ổn định quanh 0,68--0,72 từ epoch 20 trở đi; đến epoch 30, loss Train vẫn giảm (0,0562 xuống 0,0554) nhưng F1 validation hạ nhẹ còn 0,7082.
+\curves{swin_uper}{Swin-UPer}{14}
+\textbf{Swin-UPer (Hình~\ref{fig:lc_swin_uper}):} F1 validation tăng nhanh trong 7 epoch đầu, dao động nhẹ trong vùng 0,70--0,79 rồi hội tụ quanh 0,77--0,79 từ epoch 14 đến 21 (đỉnh 0,7948 tại epoch 14). Sau epoch 14, loss Train giảm từ 0,2107 xuống 0,1715 còn loss validation tăng từ 0,2482 lên 0,2682, cho thấy mô hình đã chạm ngưỡng khái quát.
+\curves{mvss_net}{MVSS-Net}{7}
+\textbf{MVSS-Net (Hình~\ref{fig:lc_mvss_net}):} Dao động mạnh xuyên suốt quá trình và không hội tụ ổn định (F1 validation tụt còn 0,2446 ở epoch 2, vọt lên đỉnh sớm 0,5693 ở epoch 7, rớt 0,4254 ở epoch 10 rồi bật lại 0,5656 ở epoch 13). Sau epoch 7, F1 Train tiếp tục tăng (0,7168 lên 0,7985) còn loss validation tăng (0,5950 lên 0,6710), thể hiện quá khớp sớm.
+\curves{catnet}{CAT-Net}{15}
+\textbf{CAT-Net (Hình~\ref{fig:lc_catnet}):} F1 validation tăng đều trong 7 epoch đầu (0,2313 lên 0,5239), sau đó dao động biên độ trung bình quanh 0,47--0,55 từ epoch 8 đến 21 (đỉnh 0,5475 tại epoch 15). Qua sáu epoch sau đỉnh, loss Train giảm sâu (0,1534 xuống 0,1070) còn loss validation tăng (0,3484 lên 0,3681, F1 còn 0,5183), cho thấy quá khớp rõ rệt.
+\curves{pscc_net}{PSCC-Net}{5}
+\textbf{PSCC-Net (Hình~\ref{fig:lc_pscc_net}):} Học bất ổn và dao động rất mạnh: F1 validation rớt từ 0,3000 (epoch 1) xuống 0,1793 (epoch 3), vọt thành một đỉnh đơn lẻ 0,4519 ở epoch 5 rồi lập tức tụt xuống 0,2399 ở epoch 6 và biến động 0,24--0,43 đến epoch 12 (F1 Train chỉ tăng thêm 0,0172 lên 0,6935). Mô hình không hội tụ ổn định.
+
+\subsection{Đánh giá định lượng trên tập test}
+Bảng~\ref{tab:overall} so sánh các chỉ số định lượng trên 815 ảnh test (ngưỡng 0,5) và Bảng~\ref{tab:types} phân rã F1 theo từng loại thao tác.
+\input{tables/overall}
+DTD dẫn đầu toàn bảng với F1 0,6995, IoU 0,5379 và Precision cao nhất (0,8281), cao hơn Swin-UPer 0,0957 điểm F1 dù Swin-UPer có Recall cao hơn (0,6763 so với 0,6055). PSCC-Net đạt Recall cao nhất (0,8066) nhưng Precision chỉ 0,1583 (chỉ khoảng 16/100 pixel đánh dấu thực sự là vùng sửa), gây lượng báo động giả rất lớn.
+\input{tables/types}
+DTD đứng đầu ở cả ba nhóm thao tác: bám sát Swin-UPer trên Generation (chênh 0,0073) nhưng bỏ xa trên Splicing (chênh 0,1572) nhờ lợi thế dấu vết nén JPEG. Với bốn mô hình đầu bảng, CopyMove là nhóm khó nhất vì vùng sao chép lấy từ chính tài liệu gốc nên đồng nhất về phông chữ, màu nền và lịch sử nén với vùng đích.
+
+\subsection{Ma trận nhầm lẫn theo pixel}
+\begin{figure}[H]\centering\includegraphics[width=.96\linewidth]{figures/confusion.pdf}
+\caption[Ma trận nhầm lẫn theo pixel trên tập test của năm mô hình]{Ma trận nhầm lẫn theo pixel trên 815 ảnh test (mỗi hàng được chuẩn hóa riêng để thấy rõ tỷ lệ bỏ sót lớp sửa).}
+\label{fig:cm}\end{figure}
+Trong 213.647.360 pixel của tập test, chỉ 1.825.770 pixel thuộc vùng sửa (0,85\%); do đó dự đoán toàn sạch vẫn đạt Accuracy 99,15\% dù F1 bằng 0. Hình~\ref{fig:cm} cho thấy lỗi chủ đạo ở bốn mô hình đầu bảng là \textbf{bỏ sót lớp Giả mạo (FN)}: Swin-UPer bỏ sót 32,37\%, DTD 39,45\%, MVSS-Net 47,73\% và CAT-Net lên tới 54,85\%. Ngược lại, PSCC-Net chỉ bỏ sót 19,34\% lớp Sửa nhưng mắc lỗi nghiêm trọng nhất ở \textbf{báo động giả trên lớp Sạch (FP)} với 7.828.821 pixel nền bị gán nhầm (3,70\% lớp nền).
+
+\subsection{Phân tích mở rộng: kích thước vùng sửa và tái nén JPEG}
+Chia 815 ảnh test thành ba nhóm theo tỷ lệ diện tích vùng sửa (262, 328 và 225 ảnh, Bảng~\ref{tab:sizes}), cả năm mô hình đều yếu nhất ở vùng sửa nhỏ dưới 0,5\%. Với DTD, F1 tăng từ 0,5127 ở nhóm nhỏ nhất lên 0,8078 ở nhóm từ 1\% trở lên (122/262 ảnh ở nhóm nhỏ nhất bị bỏ sót hoàn toàn do vùng sửa chỉ rộng vài ký tự).
+\input{tables/sizes}
+Khi tái nén tập test ở các mức Q90, Q80 và Q75 (Bảng~\ref{tab:robustness}), DTD vẫn giữ F1 cao nhất tại Q75 (0,6012, Retention 85,95\%). Hai mô hình thuần RGB là MVSS-Net và Swin-UPer giữ hiệu năng tương đối ổn định hơn (Retention 93,10\% và 92,42\%) vì ít phụ thuộc trực tiếp vào bảng lượng tử hóa JPEG gốc, trong khi PSCC-Net suy giảm mạnh nhất (còn 62,51\%).
+\input{tables/robustness}
+\FloatBarrier

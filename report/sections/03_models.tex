@@ -1,0 +1,109 @@
+\section{Lựa chọn mô hình và kiến trúc}
+\subsection{Lý do lựa chọn và tổng quan năm mô hình}
+Năm mô hình được chọn đại diện cho các hướng khai thác đặc trưng khác nhau (Bảng~\ref{tab:models}). DTD là kiến trúc chuyên biệt cho giả mạo văn bản trên tài liệu, kết hợp cả ảnh RGB lẫn thống kê nén JPEG. CAT-Net là mô hình đối chứng cùng dùng hai nhánh RGB và JPEG. Ba mô hình còn lại thuần ảnh màu RGB: Swin-UPer kiểm chứng sức mạnh của backbone phân đoạn đa thang hiện đại, PSCC-Net đại diện cho mạng gọn nhẹ dựa trên tương quan không cục bộ, còn MVSS-Net tập trung vào dấu vết cạnh và nhiễu. Hình~\ref{fig:architecture} tóm tắt luồng xử lý đa nhánh của cả năm kiến trúc.
+
+\begin{table}[htbp]\centering\small
+\caption{Kiến trúc, số tham số (đơn vị: triệu tham số -- M) và hàm kích hoạt của năm mô hình.}\label{tab:models}
+\begin{tabularx}{\textwidth}{l r X}\toprule
+Mô hình & Tham số (M) & Thành phần chính và hàm kích hoạt\\\midrule
+DTD~\cite{qu2023} & 66,93 & VPH, FPH, SCSE~\cite{roy2018scse}, Swin~\cite{liu2021swin}, MID; GELU (VPH, Swin), Swish và Sigmoid (MBConv/SE trong FPH), ReLU và Sigmoid (SCSE), ReLU (MID), softmax hai lớp.\\
+CAT-Net~\cite{kwon2021,kwon2022catnetv2} & 114,26 & Hai nhánh HRNet song song (RGB và DCT), hợp nhất đa độ phân giải; ReLU, softmax hai lớp.\\
+PSCC-Net~\cite{liu2022pscc} & 2,75 & HRNet-W18-small-v2~\cite{wang2020hrnet} + NLCDetection; ReLU, softmax (chú ý không cục bộ), sigmoid cho bốn mask đa thang.\\
+Swin-UPer~\cite{liu2021swin,xiao2018} & 121,16 & Swin-Base + PPM/FPN 512 kênh + Aux FCN; GELU (Swin), ReLU (giải mã), sigmoid một kênh.\\
+MVSS-Net~\cite{chen2021mvss} & 146,88 & ResNet50~\cite{he2016resnet} ESB + BayarConv~\cite{bayar2018constrained} NSB + dual attention; ReLU, sigmoid (cổng Sobel, mask), softmax attention.\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  box/.style={draw=FITBlue,fill=LightBlueBg,rounded corners=2.5pt,align=center,font=\fontsize{8.5pt}{10pt}\selectfont,minimum height=7mm,inner sep=2.5pt},
+  mtag/.style={font=\fontsize{9pt}{10pt}\selectfont\bfseries,text=HCMUSBlue,anchor=east},
+  arr/.style={-Latex,semithick,draw=HCMUSBlue}
+]
+\node[mtag] at (-0.15, 0) {DTD};
+\node[box,text width=25mm] (d_r) at (1.35, 0.50) {RGB + tọa độ};
+\node[box,text width=25mm] (d_f) at (1.35, -0.50) {DCT Y + Q-table};
+\node[box,text width=29mm] (d_e1) at (4.65, 0.50) {VPH ($128^2, 64^2$)};
+\node[box,text width=29mm] (d_e2) at (4.65, -0.50) {FPH ($64^2$)};
+\node[box,text width=30mm] (d_m) at (8.20, 0) {SCSE + Swin\\(chi tiết Hình~\ref{fig:dtd})};
+\node[box,text width=26mm] (d_o) at (11.60, 0) {MID $\to$ softmax\\mask $512^2$};
+\draw[arr] (d_r)--(d_e1); \draw[arr] (d_f)--(d_e2);
+\draw[arr] (d_e1.east)--(d_m.west); \draw[arr] (d_e2.east)--(d_m.west);
+\draw[arr] (d_m)--(d_o);
+
+\node[mtag] at (-0.15, -2.35) {CAT-Net};
+\node[box,text width=25mm] (c_r) at (1.35, -1.85) {RGB $[-1,1]$};
+\node[box,text width=25mm] (c_f) at (1.35, -2.85) {DCT + Q-table};
+\node[box,text width=29mm] (c_e1) at (4.65, -1.85) {HRNet nhánh RGB};
+\node[box,text width=29mm] (c_e2) at (4.65, -2.85) {HRNet nhánh DCT};
+\node[box,text width=30mm] (c_m) at (8.20, -2.35) {Hợp nhất 4 mức\\đa độ phân giải};
+\node[box,text width=26mm] (c_o) at (11.60, -2.35) {Head 2 lớp $\to$\\softmax mask};
+\draw[arr] (c_r)--(c_e1); \draw[arr] (c_f)--(c_e2);
+\draw[arr] (c_e1.east)--(c_m.west); \draw[arr] (c_e2.east)--(c_m.west);
+\draw[arr] (c_m)--(c_o);
+
+\node[mtag] at (-0.15, -4.45) {PSCC-Net};
+\node[box,text width=25mm] (p_r) at (1.35, -4.45) {RGB $[0,1]$\\crop $256^2$};
+\node[box,text width=29mm] (p_e) at (4.65, -4.45) {HRNet-W18\\4 thang đặc trưng};
+\node[box,text width=30mm] (p_m) at (8.20, -4.45) {NLCDetection\\chú ý không cục bộ};
+\node[box,text width=26mm] (p_o) at (11.60, -4.45) {4 mask sigmoid\\$\to$ nội suy $512^2$};
+\draw[arr] (p_r)--(p_e); \draw[arr] (p_e)--(p_m); \draw[arr] (p_m)--(p_o);
+
+\node[mtag] at (-0.15, -6.55) {Swin-UPer};
+\node[box,text width=25mm] (s_r) at (1.35, -6.55) {RGB ImageNet\\$512^2$};
+\node[box,text width=29mm] (s_e) at (4.65, -6.55) {Swin-Base\\4 stage phân cấp};
+\node[box,text width=30mm] (s_m) at (8.20, -6.05) {PPM [1,2,3,6] + FPN};
+\node[box,text width=30mm] (s_a) at (8.20, -7.05) {Aux FCN (train)};
+\node[box,text width=26mm] (s_o) at (11.60, -6.55) {Head chính $\to$\\sigmoid mask};
+\draw[arr] (s_r)--(s_e);
+\draw[arr] (s_e.east)--(s_m.west); \draw[arr] (s_e.east)--(s_a.west);
+\draw[arr] (s_m.east)--(s_o.west);
+
+\node[mtag] at (-0.15, -8.90) {MVSS-Net};
+\node[box,text width=25mm] (m_r) at (1.35, -8.90) {RGB ImageNet\\$512^2$};
+\node[box,text width=29mm] (m_e1) at (4.65, -8.40) {ESB: ResNet50+Sobel};
+\node[box,text width=29mm] (m_e2) at (4.65, -9.40) {NSB: BayarConv};
+\node[box,text width=30mm] (m_m) at (8.20, -8.90) {Dual Attention\\hợp nhất cạnh/nhiễu};
+\node[box,text width=26mm] (m_o) at (11.60, -8.90) {Mask + Edge\\$\to$ sigmoid mask};
+\draw[arr] (m_r.east)--(m_e1.west); \draw[arr] (m_r.east)--(m_e2.west);
+\draw[arr] (m_e1.east)--(m_m.west); \draw[arr] (m_e2.east)--(m_m.west);
+\draw[arr] (m_m)--(m_o);
+\end{tikzpicture}
+\caption[Sơ đồ kiến trúc đa nhánh của năm mô hình]{Sơ đồ kiến trúc đa nhánh của năm mô hình. PPM (Pyramid Pooling Module) và FPN (Feature Pyramid Network) tổng hợp ngữ cảnh đa thang; ESB (Edge-Supervised Branch) và NSB (Noise-Sensitive Branch) trích xuất đặc trưng cạnh và nhiễu~\cite{qu2023,kwon2021,kwon2022catnetv2,liu2022pscc,liu2021swin,xiao2018,chen2021mvss}.}
+\label{fig:architecture}\end{figure}
+
+\subsection{Kiến trúc chi tiết của DTD}
+Trên tài liệu văn bản, chữ số bị chỉnh sửa có thể giống hệt chữ thật về kiểu dáng và màu mực, nhưng thao tác dán và lưu lại thường làm thay đổi phân bố hệ số nén JPEG tại vùng sửa. DTD giải quyết bài toán bằng cách trích song song đặc trưng thị giác và đặc trưng tần số trên cùng lưới không gian $64\times64$ (khớp trực tiếp với lưới khối $8\times8$ của ảnh JPEG $512\times512$), sau đó hợp nhất để suy luận ngữ cảnh toàn trang (Hình~\ref{fig:dtd})~\cite{qu2023}.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,box/.style={draw=FITBlue,fill=LightBlueBg,rounded corners,align=center,font=\small,minimum height=1.05cm,text width=6.1cm},arrow/.style={-Latex,thick,draw=HCMUSBlue}]
+\node[box] (rgb) at (-3.55,0) {RGB và 3 kênh tọa độ\\$6\times512\times512$};
+\node[box] (jpeg) at (3.55,0) {Độ lớn DCT kênh Y ($512^2$)\\và bảng lượng tử hóa $8\times8$};
+\node[box] (v) at (-3.55,-1.65) {VPH • đặc trưng thị giác\\$96\times128^2$ và $192\times64^2$};
+\node[box] (f) at (3.55,-1.65) {FPH • đặc trưng tần số\\$256\times64^2$};
+\node[box,text width=10.8cm] (join) at (0,-3.35) {Ghép $192+256=448$ kênh $\to$ khối chú ý SCSE $\to$ nén về $192\times64^2$};
+\node[box,text width=10.8cm] (s) at (0,-4.90) {Swin Transformer • trao đổi ngữ cảnh cửa sổ dịch chuyển\\$384\times32^2$ và $768\times16^2$};
+\node[box,text width=10.8cm] (d) at (0,-6.50) {MID • giải mã lặp đa mức kèm kết nối tắt ($64\times256^2$)};
+\node[box,text width=10.8cm] (o) at (0,-8.00) {Tích chập $3\times3$, nội suy và softmax hai lớp $\to$ xác suất tại $512\times512$};
+\draw[arrow] (rgb)--(v);\draw[arrow] (jpeg)--(f);
+\draw[arrow] (v.south)--(v.south|-join.north);\draw[arrow] (f.south)--(f.south|-join.north);
+\draw[arrow] (join)--(s);\draw[arrow] (s)--(d);\draw[arrow] (d)--(o);
+\draw[arrow] (v.west) -- ++(-.45,0) |- (d.west) node[pos=.26,above,sloped,font=\footnotesize] {$128^2$};
+\draw[arrow] (join.east) -- ++(1.1,0) |- (d.east) node[pos=.28,above,sloped,font=\footnotesize] {$64^2$};
+\end{tikzpicture}
+\caption[Luồng dữ liệu chi tiết của DTD]{Luồng dữ liệu chi tiết của DTD ($C\times S^2$ là $C$ kênh trên lưới $S\times S$). Hai kết nối tắt chuyển đặc trưng độ phân giải cao tới bộ giải mã MID.}
+\label{fig:dtd}\end{figure}
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{Nhánh thị giác (Visual Perception Head -- VPH):} Bổ sung ba kênh tọa độ không gian vào RGB rồi đi qua các khối tích chập chiều sâu (kích hoạt GELU) để tạo bản đồ $128^2$ (giữ chi tiết nét chữ) và $64^2$ (chuẩn bị ghép với nhánh tần số).
+\item \textbf{Nhánh tần số (Frequency Perception Head -- FPH):} Mã hóa độ lớn hệ số DCT ($\min(|D_{uv}|,20)$) và dùng tích chập có độ giãn 8 để so sánh cùng một thành phần tần số giữa các khối JPEG lân cận, đồng thời điều biến đặc trưng bằng bảng lượng tử hóa tương ứng. Qua tích chập $8\times8$ bước 8 và ba khối MBConv (Swish và cổng Squeeze--Excitation dùng sigmoid), FPH tạo ra 256 kênh trên lưới $64^2$.
+\item \textbf{Hợp nhất SCSE và Swin Transformer:} Hai nhánh được ghép thành $448\times64^2$ rồi đi qua khối chú ý không gian--kênh SCSE~\cite{roy2018scse} ($X\odot a + X\odot b$ với cổng sigmoid) và nén về 192 kênh (BatchNorm, ReLU). Hai tầng Swin Transformer~\cite{liu2021swin} ($32^2$ và $16^2$) tiếp tục đối chiếu vùng nghi vấn với bố cục và các dòng chữ xung quanh.
+\item \textbf{Bộ giải mã MID và đầu ra pixel:} Bộ giải mã lặp đa góc nhìn (Multi-view Iterative Decoder -- MID) kết hợp nhiều vòng giữa ngữ cảnh thô ($16^2, 32^2$) với đặc trưng chi tiết qua hai kết nối tắt ($64^2, 128^2$) để khôi phục chính xác biên chữ nhỏ. Cuối cùng, lớp tích chập $3\times3$ và nội suy song tuyến tính tạo hai logit $z_{i,0}, z_{i,1}$ tại mỗi pixel $i$, cho xác suất sửa $p_i=\exp z_{i,1}/(\exp z_{i,0}+\exp z_{i,1})$ và nhãn $\hat y_i=\mathbf{1}[p_i>0{,}5]$. Toàn bộ mô hình có 66.925.292 tham số, khởi tạo từ trọng số DocTamper.
+\end{itemize}
+
+\subsection{Bốn kiến trúc đối chiếu}
+\textbf{CAT-Net}~\cite{kwon2021,kwon2022catnetv2} dùng bản đầy đủ hai nhánh HRNet xử lý song song RGB và DCT/Q-table, hợp nhất ở bốn mức độ phân giải và cố định thống kê BatchNorm khi fine-tune batch nhỏ.
+\textbf{PSCC-Net}~\cite{liu2022pscc,wang2020hrnet} kết hợp HRNet-W18-small-v2 với khối tương quan không cục bộ (Non-Local Correlation -- NLCDetection), tối ưu bốn mặt nạ sigmoid đa thang (huấn luyện trên ảnh cắt $256\times256$ do giới hạn bộ nhớ FP32, đánh giá ở $512\times512$).
+\textbf{Swin-UPer}~\cite{liu2021swin,xiao2018} ghép Swin-Base bốn giai đoạn với UPerNet (PPM 1/2/3/6 + FPN 512 kênh) và nhánh phụ Aux FCN khi huấn luyện, khởi tạo từ ImageNet.
+\textbf{MVSS-Net}~\cite{chen2021mvss} gồm nhánh nhạy cạnh ESB (ResNet50~\cite{he2016resnet} + cổng Sobel) và nhánh nhạy nhiễu NSB (BayarConv~\cite{bayar2018constrained}), hợp nhất qua dual attention và giám sát đồng thời mặt nạ lẫn biên, khởi tạo từ CASIA.
+\FloatBarrier
