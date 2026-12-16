@@ -1,0 +1,79 @@
+{
+  "checkpoints": {
+    "DTD": {
+      "run": "run_02_full_learning_curves",
+      "sha256": "ba7f14c462b0971add4324422b46223415257b21bf30d0a09b4b483870b2e07f"
+    },
+    "Swin-UPer": {
+      "run": "run_01_swin_uper_tuned",
+      "sha256": "7bf0390a1a4c216f7dd0dd8bc6e69728f76b637fc4fcbd310a3304964b5ec608"
+    },
+    "MVSS-Net": {
+      "run": "run_02_full_learning_curves",
+      "sha256": "28d1b75c8c0a03a70017802dfc67582232bc0ba1917c2d0ab169af85bbbffa9e"
+    },
+    "CAT-Net": {
+      "run": "run_02_full_learning_curves",
+      "sha256": "f6ea627b119b517340e58f3d1ec005c344a10797616e7807396bfec9e2fa3638"
+    },
+    "PSCC-Net": {
+      "run": "run_02_full_learning_curves",
+      "sha256": "55191c3cc26a253f5c01ee65aab2b8aabdf35fa88ab70f493a59162ca1c85a75"
+    }
+  },
+  "files": {
+    "data/vietnam_v02_manifest.csv": "9ee03b7ab70657ee20170a1d998bb314a82d48ef8292cd24aca9d6a021fe5f4f",
+    "results/vietnam/dtd/run_02_full_learning_curves/metrics/test_lock.json": "7ec5afa40f3fea274a87f98f440048d39f4f3194682a1bbff4e97ac39721d327",
+    "results/vietnam/dtd/run_02_full_learning_curves/model_config.json": "1e4e8346adabb3ccfaf9f674e9f6a47cdb764619cd2fd83cbb2862825b9b8266",
+    "results/vietnam/dtd/run_02_full_learning_curves/metrics/training_summary.csv": "fcd377653ff56bbf17a55db2e513636155b7669973748ded0354daa3ac674828",
+    "results/vietnam/dtd/run_02_full_learning_curves/status.json": "cb6bec8ff209709210a677add3e5d859e1ab2789ba716299d580cf796013e4a8",
+    "results/vietnam/dtd/run_02_full_learning_curves/metrics/train_history.csv": "94284637b331590ad50fc2ef2bf9b07b6e3915ac2f55084e9c3cee1725c13f10",
+    "results/vietnam/dtd/run_02_full_learning_curves/metrics/test_per_sample_iou.csv": "7d1274028a4b10b5952e39e4ee3a541bc5cdd8862d089d0a3bacaa6dd734a390",
+    "results/vietnam/dtd/run_02_full_learning_curves/metrics/exp2_finetuned_metrics.csv": "cffe6f032978858e8f64878406534cee3e5857c0d7c086840cb4501ea5e329df",
+    "results/vietnam/dtd/run_02_full_learning_curves/metrics/robustness_jpeg.csv": "495701615a3ce5d234cbfdd4594341326ff8b3ac47f4612a2cfa1b2775ec2697",
+    "results/vietnam/dtd/run_02_full_learning_curves/metrics/test_Q90_per_sample.csv": "69ae5c97d4f3a15f92a17ed65d083920618a32f6a173e40a58ac79fc9b200abf",
+    "results/vietnam/dtd/run_02_full_learning_curves/metrics/test_Q80_per_sample.csv": "1ce8b63969c90e9ed35f24b55340d68e18fa5b2d4111df63f5e79e37fbe5775d",
+    "results/vietnam/dtd/run_02_full_learning_curves/metrics/test_Q75_per_sample.csv": "05547324143f150d513c588db31ec344b792b36fa3a60b9d750ecbd70299387a",
+    "results/vietnam/swin_uper/run_01_swin_uper_tuned/metrics/test_lock.json": "d45576c0561d892622324d94be47dc39d9b2fdc71948ac84dd96b82c4e6efa33",
+    "results/vietnam/swin_uper/run_01_swin_uper_tuned/model_config.json": "5cd96c86e5856e85796d552eca0cf139c2757d5512437d3ab223981e1244196e",
+    "results/vietnam/swin_uper/run_01_swin_uper_tuned/metrics/training_summary.csv": "20dcbb3a8374459c08a474bf6315f951a403dbcc1d1e59cad3486226a444ad67",
+    "results/vietnam/swin_uper/run_01_swin_uper_tuned/reconstructed_learning_curves/history_eval.csv": "88b5075dcf630ddde342575c07e857b97a7bfa9902e271352b965504e7cace01",
+    "results/vietnam/swin_uper/run_01_swin_uper_tuned/metrics/checkpoint_manifest.csv": "da458054378b9d615a3df06e54e46df99f2b2eb772889d2b3e79605bfdf1e5f8",
+    "results/vietnam/swin_uper/run_01_swin_uper_tuned/metrics/test_per_sample_iou.csv": "3681395d418c791820eee38da5474f191c6900bd48b95dfd94812c25feff204c",
+    "results/vietnam/swin_uper/run_01_swin_uper_tuned/metrics/exp2_finetuned_metrics.csv": "96f976e7c4ca5c03368d7f4d3d236283912b0a9e4431fa11bce8a192dcfe6153",
+    "results/vietnam/swin_uper/run_01_swin_uper_tuned/metrics/robustness_jpeg.csv": "875e58637150ec385918ba6063e2d781c269409f318bacd563667b3f012816bb",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/metrics/test_lock.json": "04e92f7593b85ec6572e240012e0a1fcea0cb73d2797702643149add55b9dab4",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/model_config.json": "ad69543600321310076c9cff11a86ff8385b71e0a13e62a8281e2c1632cebae1",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/metrics/training_summary.csv": "1a1e23f5a225c41f67c8e65cea51f6610f337b2206c4a47a51644712ce880c0b",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/status.json": "9aef4cc03439e29604cf916be70bc20e81369c4c52e255a43c74b83c457348d2",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/metrics/train_history.csv": "7b55fbab6aa72d20d270ec3443726d683bc4bd2076d21fc60f4eb206d094cb91",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/metrics/test_per_sample_iou.csv": "483e32b57b30faebe5f20b713d7a6018e0814f637582f122ae33c860dd7d3948",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/metrics/exp2_finetuned_metrics.csv": "d40260464a0ce195c465c60e61f3b0c8edab23ce3b46a2d5f4fb3fcce9b69b1c",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/metrics/robustness_jpeg.csv": "3a1722067c54eb1c15bf161bcb8c56524bdcf5a02879a1060aa0566ac190fd2f",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/metrics/test_Q90_per_sample.csv": "1344763aae652434270ccbf859ba25b966a8dfbf1d7a1685097cd8df6e9bfc61",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/metrics/test_Q80_per_sample.csv": "cfbea5dfd686571536c711a14ef4b7b553557bedaea331bb940c12d98b1e9ba3",
+    "results/vietnam/mvss_net/run_02_full_learning_curves/metrics/test_Q75_per_sample.csv": "687bc8d729cdff33838d23c9aa0dd483d806b180a1c73222ed0f202d9be4acc9",
+    "results/vietnam/catnet/run_02_full_learning_curves/metrics/test_lock.json": "ffa4f9e0804ffd7133a32ab38396509c3fa42443ca25f1d1f5f86215f6ff8d14",
+    "results/vietnam/catnet/run_02_full_learning_curves/model_config.json": "329cb726517477ccd07a5aaf8a4290fb44991fd83f909ffcb3a931dcb1644cba",
+    "results/vietnam/catnet/run_02_full_learning_curves/metrics/training_summary.csv": "029435483ecd01fe50f4e8fd1f773b50ab5f77fbe06e2ad38172836bb1ef3131",
+    "results/vietnam/catnet/run_02_full_learning_curves/status.json": "e3fb930b9986846410010344ed8fb8206ce6fb4ec613959b36e63e61c96c0dfc",
+    "results/vietnam/catnet/run_02_full_learning_curves/metrics/train_history.csv": "5873c4c0836c565c90cd49e29bc712481c1dab6b2f88d74a47de1da51cae43d0",
+    "results/vietnam/catnet/run_02_full_learning_curves/metrics/test_per_sample_iou.csv": "0667a02f924f0e1e8967b3609c86ec1fb1aa4f7b4b54f74ad76ee09d4871c2c4",
+    "results/vietnam/catnet/run_02_full_learning_curves/metrics/exp2_finetuned_metrics.csv": "60241fa22ea29d768f229c8ab373856a7846f8316c74a58f98208dcf40910a0d",
+    "results/vietnam/catnet/run_02_full_learning_curves/metrics/robustness_jpeg.csv": "bd6e9fb39426a4e32dbfff76515f26332d3759c7e1123be72ba6557e298ff293",
+    "results/vietnam/catnet/run_02_full_learning_curves/metrics/test_Q90_per_sample.csv": "8123f3aabaa9f8975f080be04be93171c76c494ab7d4f0be721b4b543b950ea6",
+    "results/vietnam/catnet/run_02_full_learning_curves/metrics/test_Q80_per_sample.csv": "9fa3bc641025fcbc5a3e03d059351f7099ac5f8320e55ea118311fbf0c124145",
+    "results/vietnam/catnet/run_02_full_learning_curves/metrics/test_Q75_per_sample.csv": "4c102954e7fdadcb9470549373e406c29d5ebe797064954afb84fd0009a4ab71",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/metrics/test_lock.json": "8dd36b1d79899c44e37e59c3e0752bbc576d7a0b70eace1a0ec75dccdf7e9cfa",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/model_config.json": "91370b878ceca05006913c25340fe3d4229a43603628d97553da551828c3d101",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/metrics/training_summary.csv": "529d317444f945f68eeb9bb537a9df9c6d8c6f9a9b817e9f117ae15835382967",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/status.json": "42db684ce86764e70b118b8651b88c8830e8c21a0f0f62715b99e7bbed98d686",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/metrics/train_history.csv": "64842adf29da1167c11c75533fa607136829bb2c1fc4bc20dbb53ca578d387b1",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/metrics/test_per_sample_iou.csv": "307861e8f9624fb1df912a72f500acc73381a970ef808fd7a4d38156d57d164e",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/metrics/exp2_finetuned_metrics.csv": "fa6681a17f1f33c44b01eb9ab9f47bdfe608e4ea0cceb561706af1c9430f5123",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/metrics/robustness_jpeg.csv": "11c81c0ae0eb44f81f2aa1ac8994b512a2d248d244bd16d357a1172402abbb5d",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/metrics/test_Q90_per_sample.csv": "33b8d94b2458486444a4742792c7dcdddbc83c0ab0218116f3fafd03e2321c64",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/metrics/test_Q80_per_sample.csv": "a6302fee2f95cf19d81e54b6ee0c10f10303ad275fdc46ecff6aad462238d1d4",
+    "results/vietnam/pscc_net/run_02_full_learning_curves/metrics/test_Q75_per_sample.csv": "350d326fa86068234759744c900ef410219c561f7efacc7095bed2a1ce1dc259"
+  }
+}
