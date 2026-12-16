@@ -1,0 +1,18 @@
+# Install torch==2.9.1 and torchvision==0.24.1 from the cu128 index first.
+timm==1.0.30
+segmentation-models-pytorch==0.5.0
+jpegio==0.2.8
+opencv-python-headless==4.12.0.88
+numpy==2.2.6
+pandas==2.3.3
+matplotlib==3.10.8
+PyYAML==6.0.2
+yacs==0.1.8
+gdown==5.2.0
+albumentations>=1.4,<3
+efficientnet-pytorch==0.7.1
+einops>=0.7
+lmdb>=1.4
+six>=1.16
+tqdm>=4.66
+pytest>=8,<10
