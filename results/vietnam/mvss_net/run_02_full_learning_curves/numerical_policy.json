@@ -1,0 +1,8 @@
+{
+  "mode": "AMP normally; only nonfinite eval batches retried with FP32 forward",
+  "training_forward": "unchanged AMP",
+  "trainer_modified": false,
+  "wrapper_sha256": "035b9dcc0ebd82f57e0e1aa1c4c9ca137b2d02291bdac984a7ae656ed073ea45",
+  "activated_utc": "2026-12-11T07:41:00.685154+00:00",
+  "fallback_log": "numerical_fallbacks.jsonl"
+}

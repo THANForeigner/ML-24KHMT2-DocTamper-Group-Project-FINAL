@@ -1,0 +1,2 @@
+Model,Best epoch,Epochs completed,Best val F1,Best val IoU,Train time (s),Peak VRAM (MB)
+catnet,15,21,0.5474739083262984,0.376911582838048,12900.932889223099,5770.05078125

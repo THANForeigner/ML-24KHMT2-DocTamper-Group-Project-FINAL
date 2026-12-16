@@ -1,0 +1,10 @@
+{
+  "state": "completed",
+  "checkpoint_sha256": "f6ea627b119b517340e58f3d1ec005c344a10797616e7807396bfec9e2fa3638",
+  "best_epoch": 15,
+  "val_f1": 0.5474739083262984,
+  "pixel_threshold": 0.5,
+  "manifest_sha256": "9ee03b7ab70657ee20170a1d998bb314a82d48ef8292cd24aca9d6a021fe5f4f",
+  "epochs_completed": 21,
+  "smoke": false
+}
