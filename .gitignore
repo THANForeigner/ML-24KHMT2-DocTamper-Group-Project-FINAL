@@ -57,6 +57,22 @@ dist/
 *.fdb_latexmk
 *.fls
 *.synctex.gz
-/report/*.log
-/report/*.out
-/report/*.toc
+/report/**/*.log
+/report/**/*.out
+/report/**/*.toc
+/report/**/*.lof
+/report/**/*.lot
+
+# Machine-specific retraining sources
+/configs/retrain_sources.local.json
+/results/vietnam/*/smoke_*/
+
+# CLI-generated notebook execution output
+/notebooks/Group6_*_output.ipynb
+
+# Transient job state, local transfer logs and LaTeX intermediates
+/results/retraining_logs/
+/results/vietnam/swin_uper/run_03_t4_full_learning_curves/
+/results/vietnam/**/reconstructed_learning_curves/*.log
+/report/*.xdv
+/report/missfont.log

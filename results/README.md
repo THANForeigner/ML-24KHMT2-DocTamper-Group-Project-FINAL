@@ -1,27 +1,18 @@
 # Experiment results
 
-Copy small, verified artifacts from Drive into a distinct run directory:
+Small CSV/JSON metrics, learning curves and selected qualitative figures live in
+`vietnam/<model>/<run_id>/`. CAT-Net historical artifacts use separate
+`vietnam/catnet/training/` and `vietnam/catnet/test/<run_id>/` directories.
+Keep weights and bulk predictions outside Git; preserve completed runs.
 
-```text
-reproduction/<run_id>/
-vietnam/<run_id>/
-```
+## Runs in the [final report](../report/main.pdf)
 
-Keep CSV/JSON metrics, training history, and selected qualitative figures here.
-Keep weights and bulk predictions outside Git. Do not overwrite completed runs.
+| Model | Run | Epochs | Selected epoch |
+|---|---|---:|---:|
+| DTD | run_02_full_learning_curves | 30 | 29 |
+| Swin-UPer | run_01_swin_uper_tuned | 21 | 14 |
+| MVSS-Net | run_02_full_learning_curves | 14 | 7 |
+| CAT-Net v2 | run_02_full_learning_curves | 21 | 15 |
+| PSCC-Net | run_02_full_learning_curves | 12 | 5 |
 
-Each run should include a short `README.md` describing dataset version and split
-manifest, notebook/code commit, upstream commit, checkpoint hash, environment,
-GPU, seed (or explicitly state it was not set), hyperparameters, metric
-aggregation, and completion status. Link large external artifacts from it.
-
-The reproduction notebook exports `table3.csv`, `table5.csv`, `table7.csv`,
-`runtime.json`, and per-configuration JSON. Separate benchmark artifacts from
-complete evaluations.
-
-The Vietnamese notebook exports pretrained and fine-tuned metrics, training
-history, JPEG robustness, clean-image false positives, and per-sample IoU.
-Keep both model results together when they share a comparison protocol. Current
-robustness and false-positive exports cover only the fine-tuned model.
-
-This directory contains no newly generated or verified experimental results.
+Swin-UPer uses [re-evaluated FP16 snapshots](vietnam/swin_uper/run_01_swin_uper_tuned/reconstructed_learning_curves/README.md) for Train/Validation curves and the original run 01 test metrics. Run 03 is an incomplete experiment. CAT-Net resumed locally after epoch 10. Operational logs and smoke tests are separate from the selected results.

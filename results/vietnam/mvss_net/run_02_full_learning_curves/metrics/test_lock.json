@@ -1,0 +1,7 @@
+{
+  "checkpoint_sha256": "28d1b75c8c0a03a70017802dfc67582232bc0ba1917c2d0ab169af85bbbffa9e",
+  "best_epoch": 7,
+  "val_f1": 0.5692909712599988,
+  "pixel_threshold": 0.5,
+  "manifest_sha256": "9ee03b7ab70657ee20170a1d998bb314a82d48ef8292cd24aca9d6a021fe5f4f"
+}

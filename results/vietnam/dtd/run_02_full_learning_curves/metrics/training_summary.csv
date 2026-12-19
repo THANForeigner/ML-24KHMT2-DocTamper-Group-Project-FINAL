@@ -1,0 +1,2 @@
+Model,Best epoch,Epochs completed,Best val F1,Best val IoU,Train time (s),Peak VRAM (MB)
+dtd,29,30,0.7189703789664932,0.5612441485829528,15185.337090015411,4203.82421875

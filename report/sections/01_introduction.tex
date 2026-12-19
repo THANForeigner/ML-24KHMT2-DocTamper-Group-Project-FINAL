@@ -1,0 +1,10 @@
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+Báo cáo đánh giá năm mô hình học sâu cho bài toán định vị vùng giả mạo trên tài liệu tiếng Việt gồm DTD, CAT-Net v2 (gọi tắt là CAT-Net), PSCC-Net, Swin-UPer và MVSS-Net trên bộ dữ liệu Vietnam Document Forgery V02 (4.607 mẫu: 2.973 Train, 819 Validation, 815 Test, ngưỡng xác suất 0,5). DTD đạt hiệu năng cao nhất trên tập test với F1 0,6995 và IoU 0,5379, xếp sau là Swin-UPer (F1 0,6038). DTD nhận diện tốt nhóm Generation (F1 0,8674) nhưng còn hạn chế trên CopyMove (F1 0,4838) và các vùng sửa rất nhỏ. Dù Accuracy đạt 99,56\%, mô hình vẫn bỏ sót gần 40\% số pixel bị sửa do nền chiếm 99,15\% diện tích ảnh, cho thấy cần dùng F1 và IoU làm thước đo chính.
+
+\section{Giới thiệu bài toán}
+Trên hóa đơn, hợp đồng hoặc giấy tờ số, hành vi giả mạo thường chỉ thay đổi một vùng nhỏ như số tiền hay thông tin định danh. Bài toán phân loại toàn ảnh (thật/giả) không chỉ ra được vị trí bị sửa để người dùng kiểm chứng. Do đó, dự án hướng tới bài toán \textbf{phân đoạn định vị vùng giả mạo ở mức từng pixel}.
+
+Với ảnh tài liệu đầu vào $I\in\mathbb{R}^{H\times W\times3}$, mô hình $f_\theta$ dự đoán bản đồ xác suất $p=f_\theta(I)\in[0,1]^{H\times W}$, sau đó chuyển thành mặt nạ nhị phân $\hat y_{ij}=\mathbf{1}[p_{ij}>0{,}5]$ (nhãn 1 là vùng bị sửa). Riêng hai mô hình khai thác miền tần số (DTD và CAT-Net) nhận thêm hệ số nén JPEG trích từ cùng tệp ảnh. Trong đánh giá, mẫu giả mạo được phân thành ba nhóm thao tác: \textbf{Generation} (sinh hoặc thay nội dung), \textbf{CopyMove} (sao chép trong cùng tài liệu) và \textbf{Splicing} (ghép từ nguồn khác), trong khi đầu ra vẫn là phân đoạn nhị phân sạch/giả mạo.
+
+Nhóm kế thừa kiến trúc và trọng số tiền huấn luyện công bố từ các nghiên cứu gốc~\cite{qu2023,kwon2021,kwon2022catnetv2,liu2022pscc,chen2021mvss,liu2021swin,xiao2018}, thực hiện chuẩn hóa dữ liệu, tinh chỉnh (fine-tuning) cả năm mô hình trên cùng giao thức để so sánh hiệu năng, phân tích quá khớp và chỉ ra các dạng lỗi đặc trưng trên tài liệu tiếng Việt.

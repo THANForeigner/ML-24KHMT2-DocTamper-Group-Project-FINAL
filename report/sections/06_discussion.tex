@@ -1,0 +1,27 @@
+\section{Thảo luận và phân tích lỗi}
+\subsection{Hiện tượng quá khớp, thiếu khớp và chi phí huấn luyện}
+Bảng~\ref{tab:overfit} tổng hợp chênh lệch F1 tại epoch chọn ($\Delta_{\text{Tr--Val}} = \text{Train F1} - \text{Val F1}$, $\Delta_{\text{Val--Te}} = \text{Val F1} - \text{Test F1}$), thời gian huấn luyện, mức tiêu thụ VRAM và kết luận trạng thái khớp của từng mô hình.
+\input{tables/overfit}
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{DTD (quá khớp vừa ở giai đoạn cuối):} Tại epoch 29, F1 Train cao hơn validation 0,2481 và cao hơn test 0,2676, trong khi loss validation đã chững lại (Hình~\ref{fig:lc_dtd}).
+\item \textbf{CAT-Net (quá khớp mạnh):} Khoảng cách Train--Validation lớn nhất (0,3357 tại epoch 15) và loss validation tăng đều sau đỉnh.
+\item \textbf{MVSS-Net (quá khớp sớm):} Đạt đỉnh ở epoch 7 rồi suy giảm nhanh trên validation (dù tại đúng epoch 7, F1 test 0,5834 nhỉnh hơn validation 0,5693).
+\item \textbf{Swin-UPer (quá khớp nhẹ kèm lệch tập):} Khoảng cách Train--Validation nhỏ (0,0559 tại epoch 14) nhưng giảm 0,1910 từ validation sang test do khác biệt về diện tích và độ khó mẫu giữa hai tập.
+\item \textbf{PSCC-Net (thiếu khớp và bất ổn):} F1 Train cuối quá trình chỉ đạt 0,6763--0,6935 (thấp hơn rõ rệt bốn mô hình còn lại) do giới hạn crop $256\times256$, đồng thời F1 validation dao động mạnh và tụt sâu trên test.
+\end{itemize}
+
+Về chi phí (Bảng~\ref{tab:overfit}), MVSS-Net chạy nhanh nhất (1,49 giờ, 3.776 MB VRAM) nhờ dừng sớm ở epoch 14; DTD cần 4,22 giờ và 4.204 MB VRAM nhưng mang lại hiệu năng cao nhất; PSCC-Net tuy nhỏ nhất (2,75M tham số) lại tốn 4,40 giờ và 6.996 MB do huấn luyện FP32; còn Swin-UPer tiêu thụ nhiều VRAM nhất (9.090 MB trên Tesla T4). Các biện pháp giảm quá khớp đã áp dụng gồm tăng cường dữ liệu hình học và JPEG động, weight decay (AdamW), drop-path 0,3 và Dropout2d 0,1 (Swin-UPer), cắt chuẩn gradient 1,0, cố định BatchNorm (CAT-Net) và dừng sớm theo validation (patience 6--7 epoch).
+
+\subsection{Phân tích các trường hợp dự đoán sai}
+Hình~\ref{fig:errors} minh họa hai mẫu test có kết quả đối lập rõ rệt giữa các mô hình (trực quan hóa bốn mô hình huấn luyện cục bộ và đối chiếu trực tiếp chỉ số IoU của Swin-UPer trên cùng hai mẫu).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/cases.png}
+\caption[Hai ví dụ định vị sai trên Generation và CopyMove]{Hai ca lỗi tiêu biểu trên Generation và CopyMove. Viền đen khoanh vùng nhãn thật; xanh lục là phát hiện đúng, cam là bỏ sót, xanh lam là báo nhầm. Số cạnh tên mô hình là IoU trên ảnh.}
+\label{fig:errors}\end{figure}
+
+\textbf{Generation, mẫu \code{1693_0a99640c_cut_02}:} DTD bỏ sót hoàn toàn cả 2.242 pixel bị sửa (IoU 0,0000), trong khi PSCC-Net bắt được 1.828 pixel (dư 621 pixel, IoU 0,6385) và Swin-UPer đạt IoU 0,5980. Vùng sửa chỉ chiếm 0,86\% diện tích ảnh và nằm lọt trong cụm chữ nhỏ; giả thuyết là dấu vết cục bộ quá yếu khiến xác suất của DTD không vượt ngưỡng 0,5 sau các tầng giảm độ phân giải.
+
+\textbf{CopyMove, mẫu \code{1882_cut_01}:} DTD xác định chính xác 2.877/3.124 pixel bị sửa và chỉ báo dư 76 pixel (IoU 0,8991), còn MVSS-Net, CAT-Net và Swin-UPer đều bỏ sót hoàn toàn (IoU 0,0000); PSCC-Net đánh dấu 3.003 pixel nhưng lệch hoàn toàn khỏi vùng nhãn. Trên hóa đơn có nhiều dòng chữ lặp lại cùng kiểu dáng, mô hình thuần RGB dễ nhầm giữa vùng nguồn và vùng đích, trong khi nhánh tần số của DTD nhạy hơn với sai lệch lưới nén tại vị trí dán.
+\FloatBarrier

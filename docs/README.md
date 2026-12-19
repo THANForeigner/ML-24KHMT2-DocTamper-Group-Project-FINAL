@@ -1,35 +1,13 @@
-# Research documentation
+# Tài liệu dự án
 
-Create these documents as the corresponding team work becomes available:
+- [Kiểm kê báo cáo ngày 11/12/2026](report_audit_20261211.md): bản lịch sử trước khi chốt số liệu.
+- [Kiểm tra figures lịch sử](figure_audit_20261211.md): kiểm kê trước khi chạy lại.
+- [Yêu cầu báo cáo](../ml-model.pdf): tiêu chí chính thức; yêu cầu ít nhất ba mô hình.
+- [Nguồn báo cáo FIT-HCMUS](../report/README.md): cách biên dịch báo cáo cuối kỳ.
+- [Giao thức thí nghiệm](experiment_protocol.md): split, chọn checkpoint, seed và điều kiện so sánh.
+- [Metric, robustness và phân tích lỗi](metrics_robustness_error_analysis.md): phân tích các artifact DTD lịch sử.
+- [Bàn giao notebook CAT-Net](training/CATNET_HANDOFF.md): file cần gửi và logging phải kiểm tra trước khi chạy.
+- [Huấn luyện local](training/LOCAL_RETRAINING.md): setup và resume bằng script.
+- [Chạy local/Colab song song](training/PARALLEL_COLAB.md): tài liệu vận hành trước đây; không có nghĩa phiên Colab hiện đang hoạt động.
 
-- `paper_analysis.md`: problem, related work, model, objectives, equations,
-  reported findings, and limitations, with citations.
-- `code_walkthrough.md`: execution flow, RGB/DCT inputs, preprocessing, model
-  loading, training, inference, outputs, and changes from upstream.
-- `experiment_protocol.md`: dataset versions, fixed splits and leakage checks,
-  validation-based checkpoint selection, seeds, environments, metrics, and
-  fair comparison conditions.
-- `metrics_robustness_error_analysis.md`: Lab 3 metric reconciliation,
-  reproduction and Vietnamese pipeline verification, JPEG robustness analysis,
-  and failure/error analysis for DTD.
-
-The experiment protocol should distinguish:
-
-1. Official DTD weights evaluated on the original DocTamper evaluation sets.
-2. Official DTD weights evaluated on the fixed Vietnamese test set.
-3. Vietnamese fine-tuned weights evaluated on that same test set.
-
-Use identical evaluation preprocessing and metric aggregation for comparisons
-between 2 and 3. Reproduction metrics follow the original evaluation protocol;
-Vietnamese metrics currently aggregate pixel counts globally. Do not treat these
-aggregation schemes as interchangeable.
-
-Validate the Vietnamese notebook's CLTD worker updates and schedule before
-claiming the described curriculum was executed. Record deviations from the
-paper. Evaluate both checkpoints for JPEG robustness when making comparative
-claims; choose thresholds using validation, not test results. Clean originals
-are used only for human visual reference and leakage audits, not as model inputs.
-
-The repository supports both model improvement and a website. The assignment
-asks for exactly one primary direction in Section 3.4; identify that direction
-in the submission and explain the supporting role of the other work.
+Không ghép test score/ảnh minh họa của run cũ với learning curves run mới như cùng checkpoint. Các artifact smoke chỉ kiểm tra pipeline, không thay thế đánh giá đầy đủ.

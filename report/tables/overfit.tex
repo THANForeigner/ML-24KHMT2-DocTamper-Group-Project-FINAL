@@ -1,0 +1,11 @@
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Chênh lệch F1 tại epoch chọn (thang $[0, 1]$), chi phí huấn luyện và kết luận trạng thái khớp của từng mô hình.}\label{tab:overfit}
+\begin{tabular}{lrrrrl}\toprule
+Mô hình & $\Delta_{\text{Tr--Val}}$ & $\Delta_{\text{Val--Te}}$ & Thời gian (giờ) & VRAM (MB) & Trạng thái \\\midrule
+DTD & 0,2481 & 0,0195 & 4,22 & 4.204 & Quá khớp vừa (cuối) \\
+Swin-UPer & 0,0559 & 0,1910 & 3,74 & 9.090 & Quá khớp nhẹ + lệch tập \\
+MVSS-Net & 0,1476 & $-$0,0141 & 1,49 & 3.776 & Quá khớp sớm (sau ep 7) \\
+CAT-Net & 0,3357 & 0,0165 & 3,58 & 5.770 & Quá khớp mạnh \\
+PSCC-Net & 0,2244 & 0,1872 & 4,40 & 6.996 & Thiếu khớp + bất ổn \\
+\bottomrule\end{tabular}\end{table}

@@ -1,0 +1,22 @@
+\section{Tổng quan dữ liệu đầu vào}
+\subsection{Bộ dữ liệu, tỷ lệ chia và kiểm tra chất lượng}
+Thực nghiệm sử dụng bộ dữ liệu Vietnam Document Forgery V02 trên Kaggle~\cite{vietnamv02}. Mỗi mẫu gồm ảnh gốc (\code{originals}), ảnh giả mạo (\code{tampered}) và mặt nạ vùng quan tâm (\code{roi_mask}) kích thước $512\times512$ pixel. Mặt nạ có dạng hình chữ nhật bao vùng bị sửa (Rectangle Region of Interest -- ROI Mask), nên có thể bao gồm một phần nền quanh nét chữ. Phân bố chi tiết các tập được nêu tại Bảng~\ref{tab:split}.
+
+\begin{table}[htbp]\centering
+\caption{Phân bố dữ liệu cố định; đơn vị số lượng là bộ ba ảnh--ảnh--mask.}\label{tab:split}
+\begin{tabular}{lrrrrr}\toprule
+Tập dữ liệu & Generation & CopyMove & Splicing & Tổng & Tỷ lệ (\%)\\\midrule
+Train & 1.227 & 1.167 & 579 & 2.973 & 64,53\\
+Validation & 282 & 269 & 268 & 819 & 17,78\\
+Test & 275 & 270 & 270 & 815 & 17,69\\\midrule
+Tổng & 1.784 & 1.706 & 1.117 & 4.607 & 100,00\\\bottomrule
+\end{tabular}\end{table}
+
+Nhóm giữ nguyên tỷ lệ phân chia gốc xấp xỉ 65/18/18 thay vì chia lại 70/15/15 nhằm so sánh công bằng năm mô hình trên cùng tập ảnh và giữ tập validation đủ lớn, cân bằng cả ba nhóm thao tác để chọn checkpoint. Vì tập Train có ít mẫu Splicing hơn rõ rệt (579 so với 1.227 Generation), nhóm áp dụng lấy mẫu có trọng số (weighted sampling) theo loại thao tác khi huấn luyện. Kiểm tra toàn bộ 4.607 mẫu xác nhận không có ảnh hỏng, thiếu thành phần, lệch kích thước, mặt nạ rỗng hay trùng lặp mã băm giữa các tập Train, Validation và Test.
+
+\subsection{Tiền xử lý và tăng cường dữ liệu}
+Mặt nạ được nhị phân hóa với ngưỡng lớn hơn 127; mọi phép biến đổi hình học được áp dụng đồng bộ lên ảnh và mặt nạ (dùng nội suy láng giềng gần nhất cho mặt nạ). Ảnh gốc chưa chỉnh sửa chỉ dùng để đối chiếu trực quan, không đưa vào tập huấn luyện.
+
+Các mô hình chuẩn hóa ảnh đầu vào theo đúng thiết lập tiền huấn luyện: DTD, Swin-UPer và MVSS-Net chuẩn hóa RGB theo ImageNet với mean $(0{,}485,0{,}456,0{,}406)$ và std $(0{,}229,0{,}224,0{,}225)$; PSCC-Net chia 255 về $[0,1]$; CAT-Net đưa RGB về $[-1,1]$. Với nhánh tần số, DTD trích hệ số biến đổi cosin rời rạc (DCT) kênh độ sáng Y (chặn độ lớn trong $[0,20]$) kèm bảng lượng tử hóa (Q-table) $8\times8$; CAT-Net mã hóa độ lớn DCT và Q-table từ cùng tệp JPEG để bảo toàn vị trí khối nén.
+
+Tăng cường dữ liệu gồm xoay/lật hình học, biến đổi nhẹ độ sáng/tương phản (ở Swin-UPer) và tái nén JPEG động với hệ số chất lượng (Quality Factor -- QF) tùy từng mô hình (Bảng~\ref{tab:batch}).

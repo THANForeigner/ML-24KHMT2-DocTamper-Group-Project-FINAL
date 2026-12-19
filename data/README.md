@@ -37,13 +37,23 @@ directory for this existing structure:
       roi_mask/<name>.jpg
 ```
 
-Paths shown describe the notebook's expectations, not an independent inspection
-of the Kaggle archive. The dataset already has fixed splits; do not re-split it.
-Check source-document overlap across splits, including derived images.
+## Verified local manifest
 
-When the dataset is available, export `vietnam_v02_manifest.csv` with relative
-paths, split, tamper type, sample ID, and source-document ID where available.
-Use a unique key that includes split and tamper type if filenames repeat.
-Do not invent source IDs or silently omit missing image/mask pairs.
-The notebook currently writes absolute Colab paths; normalize them before
-committing a portable manifest. No manifest is fabricated in this scaffold.
+`vietnam_v02_manifest.csv` records 4,607 samples in the existing fixed splits:
+2,973 Train, 819 Validation and 815 Test. Do not re-split them.
+The dataset audit, distribution and representative/benchmark sample IDs are
+stored alongside the manifest. Keep actual image and mask files outside Git.
+
+Manifest SHA-256:
+`9ee03b7ab70657ee20170a1d998bb314a82d48ef8292cd24aca9d6a021fe5f4f`.
+
+The Vietnamese Kaggle URL above returned HTTP 404 during retraining preparation.
+A verified local copy was used; arrange access to that dataset copy before a new
+run rather than assuming the public download still works. Configure local roots
+in `configs/retrain_sources.local.json` following the example file; machine paths
+and credentials stay outside Git.
+
+Original images are reserved for visual reference and leakage audits under the
+main protocol. Source-document identifiers alone do not establish donor-level
+leakage safety where donor metadata is unavailable. See the
+[experiment protocol](../docs/experiment_protocol.md).

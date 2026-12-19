@@ -1,0 +1,6 @@
+{
+  "data_root": "/absolute/path/to/VN-DocTampered",
+  "dtd_assets": "/absolute/path/to/official/DTD/assets",
+  "catnet_weights": "/absolute/path/to/CAT_full_v2.pth.tar",
+  "mvss_weights": "/absolute/path/to/mvssnet_casia.pt"
+}
